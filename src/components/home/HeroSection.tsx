@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { INTAKE_WAITLIST_URL } from "@/lib/links";
 
 const perks = ["Online or hybrid", "Classes from ₦30,000", "Pay in instalments", "Certificate"];
 
@@ -27,11 +28,11 @@ const HeroSection = () => {
             <Link to="/courses">
               <Button size="lg">Start the free class</Button>
             </Link>
-            <Link to="/contact">
+            <a href={INTAKE_WAITLIST_URL} target="_blank" rel="noopener noreferrer">
               <Button size="lg" variant="outline" className="border-foreground/80 bg-transparent hover:bg-foreground/5 hover:text-foreground">
                 Secure your Intake 1 seat
               </Button>
-            </Link>
+            </a>
           </div>
           <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
             {perks.map((p) => (

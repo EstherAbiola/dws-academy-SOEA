@@ -19,6 +19,7 @@ import { useAuthStore } from "@/stores/authStore";
 import { useToast } from "@/components/ui/use-toast";
 import { newsletterApi } from "@/api/newsletter";
 import { errorMessage } from "@/lib/utils";
+import { INTAKE_WAITLIST_URL } from "@/lib/links";
 
 const MainLayout = ({ children }: { children: React.ReactNode }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -161,14 +162,14 @@ const MainLayout = ({ children }: { children: React.ReactNode }) => {
                     Log In
                   </Button>
                 </Link>
-                <Link to="/contact">
+                <a href={INTAKE_WAITLIST_URL} target="_blank" rel="noopener noreferrer">
                   <Button
                     size="sm"
                     className="rounded-full font-bold whitespace-nowrap"
                   >
                     Join Intake 1
                   </Button>
-                </Link>
+                </a>
                 {/* <Link to="/appointment">
                   <Button
                     size="sm"
@@ -213,10 +214,17 @@ const MainLayout = ({ children }: { children: React.ReactNode }) => {
                 {link.label}
               </Link>
             ))}
+            <a
+              href={INTAKE_WAITLIST_URL} target="_blank" rel="noopener noreferrer"
+              onClick={() => setMobileOpen(false)}
+              className="block rounded-full bg-primary px-5 py-2.5 text-center text-sm font-bold text-primary-foreground"
+            >
+              Join Intake 1
+            </a>
             <Link
               to="/contact"
               onClick={() => setMobileOpen(false)}
-              className="block rounded-full bg-primary px-5 py-2.5 text-center text-sm font-bold text-primary-foreground"
+              className="block rounded-full border border-foreground/20 px-5 py-2.5 text-center text-sm font-bold text-foreground"
             >
               Book a Clarity Call
             </Link>

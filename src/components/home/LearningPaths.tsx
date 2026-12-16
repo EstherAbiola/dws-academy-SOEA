@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import Reveal from "./Reveal";
+import { INTAKE_WAITLIST_URL } from "@/lib/links";
 
 const LearningPaths = () => {
   return (
@@ -59,9 +60,9 @@ const LearningPaths = () => {
                 <li>Live classes, real projects and a year of mentorship</li>
                 <li className="font-bold text-foreground">₦350,000 for 3 months · ₦500,000 for 12 months</li>
               </ul>
-              <Link to="/contact" className="mt-8">
-                <Button>Talk to us about Intake 1</Button>
-              </Link>
+              <a href={INTAKE_WAITLIST_URL} target="_blank" rel="noopener noreferrer" className="mt-8">
+                <Button>Join the Intake 1 community</Button>
+              </a>
             </div>
           </div>
         </Reveal>
