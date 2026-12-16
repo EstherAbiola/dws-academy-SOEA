@@ -67,8 +67,8 @@ export default function About() {
             </p>
           </div>
           <img
-            src="/realistic_event_training.jpg"
-            alt="A School of Events Africa class in session"
+            src="/soea-class-2026.jpg"
+            alt="School of Events Africa learners with their facilitator"
             className="h-[420px] w-full rounded-[28px] object-cover md:h-[480px]"
           />
         </div>
