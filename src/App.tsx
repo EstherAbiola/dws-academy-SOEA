@@ -1,6 +1,10 @@
 import { Suspense, lazy } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Route, Routes } from "react-router-dom";
+import { BrowserRouter, HashRouter, Route, Routes } from "react-router-dom";
+
+// Preview builds (VITE_HASH_ROUTER=true) use hash-based routing so they can be
+// hosted as static files; production keeps normal URLs.
+const Router = import.meta.env.VITE_HASH_ROUTER === "true" ? HashRouter : BrowserRouter;
 import { ThemeProvider } from "next-themes";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { Toaster } from "@/components/ui/toaster";
@@ -94,13 +98,13 @@ const RouteFallback = () => (
 );
 
 const App = () => (
-  <ThemeProvider attribute="class" defaultTheme="dark" enableSystem={false} storageKey="dws-theme">
+  <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} storageKey="dws-theme">
     <QueryClientProvider client={queryClient}>
       <TooltipProvider>
         <AuthProvider>
           <Toaster />
           <Sonner />
-          <BrowserRouter>
+          <Router>
             <ScrollToHash />
             {/* One page throwing must not blank the whole site. */}
             <ErrorBoundary>
@@ -285,7 +289,7 @@ const App = () => (
                 </Routes>
               </Suspense>
             </ErrorBoundary>
-          </BrowserRouter>
+          </Router>
         </AuthProvider>
       </TooltipProvider>
     </QueryClientProvider>

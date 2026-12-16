@@ -65,15 +65,15 @@ const Testimonials = ({ testimonials }: { testimonials: Testimonial[] }) => {
   const shown = safeTestimonials.length > 0 ? safeTestimonials : placeholderTestimonials;
 
   return (
-    <section id="testimonials" className="bg-[#F7F6F3] dark:bg-[#0B0B0C] py-12 md:py-16">
-      <div className="mx-auto max-w-[1180px] px-8">
+    <section id="testimonials" className="bg-background px-6 py-16 md:py-24">
+      <div className="mx-auto max-w-[1180px]">
         <Reveal>
-          <div className="mx-auto mb-16 max-w-xl text-center">
-            <span className="text-[11.5px] font-semibold uppercase tracking-[0.16em] text-amber-700">
-              Success Stories
+          <div className="mb-10">
+            <span className="text-[12px] font-extrabold uppercase tracking-[0.14em] text-amber-700 dark:text-primary">
+              Success stories
             </span>
-            <h2 className="mt-4 text-[clamp(28px,3.6vw,42px)] font-bold text-[#0B0B0C] dark:text-white">
-              Hear From Our Students
+            <h2 className="mt-3 text-[clamp(30px,4vw,46px)] font-extrabold text-foreground">
+              Hear from our students
             </h2>
           </div>
         </Reveal>
@@ -84,14 +84,14 @@ const Testimonials = ({ testimonials }: { testimonials: Testimonial[] }) => {
                 {[...shown, ...shown].map((t, index) => (
                   <div
                     key={`${t.id}-${index}`}
-                    className="w-[350px] shrink-0 rounded-2xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#151517] p-7 transition-all duration-300 hover:shadow-lg"
+                    className="w-[350px] shrink-0 rounded-2xl border border-border bg-[#F7F6F3] dark:bg-card p-7 transition-all duration-300 hover:shadow-lg"
                   >
                     <div className="mb-4 flex gap-0.5 text-primary">
                       {Array.from({ length: 5 }).map((_, i) => (
                         <Star key={i} className="h-3.5 w-3.5" fill="currentColor" />
                       ))}
                     </div>
-                    <p className="mb-6 text-[15px] leading-relaxed text-[#333] dark:text-gray-300">
+                    <p className="mb-6 text-[15px] leading-relaxed text-foreground/85">
                       {truncateWords(t.content, 70)}
                     </p>
                     <div className="flex items-center gap-3 mt-auto">
@@ -102,12 +102,12 @@ const Testimonials = ({ testimonials }: { testimonials: Testimonial[] }) => {
                           className="h-10 w-10 shrink-0 rounded-full object-cover"
                         />
                       ) : (
-                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0B0B0C] text-sm font-bold text-primary">
+                        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
                           {initialsOf(t.name)}
                         </div>
                       )}
                       <div>
-                        <div className="text-sm font-semibold text-[#0B0B0C] dark:text-white">
+                        <div className="text-sm font-bold text-foreground">
                           {t.name}
                         </div>
                         <div className="text-[12.5px] text-muted-foreground">
@@ -124,14 +124,14 @@ const Testimonials = ({ testimonials }: { testimonials: Testimonial[] }) => {
               {shown.map((t) => (
                 <div
                   key={t.id}
-                  className="rounded-2xl border border-black/10 dark:border-white/10 bg-white dark:bg-[#151517] p-7 transition-all duration-300 hover:shadow-lg flex flex-col"
+                  className="rounded-2xl border border-border bg-[#F7F6F3] dark:bg-card p-7 transition-all duration-300 hover:shadow-lg flex flex-col"
                 >
                   <div className="mb-4 flex gap-0.5 text-primary">
                     {Array.from({ length: 5 }).map((_, i) => (
                       <Star key={i} className="h-3.5 w-3.5" fill="currentColor" />
                     ))}
                   </div>
-                  <p className="mb-6 text-[15px] leading-relaxed text-[#333] dark:text-gray-300 flex-grow">
+                  <p className="mb-6 text-[15px] leading-relaxed text-foreground/85 flex-grow">
                     {truncateWords(t.content, 70)}
                   </p>
                   <div className="flex items-center gap-3">
@@ -142,12 +142,12 @@ const Testimonials = ({ testimonials }: { testimonials: Testimonial[] }) => {
                         className="h-10 w-10 shrink-0 rounded-full object-cover"
                       />
                     ) : (
-                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#0B0B0C] text-sm font-bold text-primary">
+                      <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
                         {initialsOf(t.name)}
                       </div>
                     )}
                     <div>
-                      <div className="text-sm font-semibold text-[#0B0B0C] dark:text-white">
+                      <div className="text-sm font-bold text-foreground">
                         {t.name}
                       </div>
                       <div className="text-[12.5px] text-muted-foreground">
