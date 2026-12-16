@@ -19,7 +19,6 @@ import { useAuthStore } from "@/stores/authStore";
 import { useToast } from "@/components/ui/use-toast";
 import { newsletterApi } from "@/api/newsletter";
 import { errorMessage } from "@/lib/utils";
-import { INTAKE_WAITLIST_URL } from "@/lib/links";
 
 const MainLayout = ({ children }: { children: React.ReactNode }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -162,14 +161,14 @@ const MainLayout = ({ children }: { children: React.ReactNode }) => {
                     Log In
                   </Button>
                 </Link>
-                <a href={INTAKE_WAITLIST_URL} target="_blank" rel="noopener noreferrer">
+                <Link to="/join">
                   <Button
                     size="sm"
                     className="rounded-full font-bold whitespace-nowrap"
                   >
                     Join Intake 1
                   </Button>
-                </a>
+                </Link>
                 {/* <Link to="/appointment">
                   <Button
                     size="sm"
@@ -214,13 +213,13 @@ const MainLayout = ({ children }: { children: React.ReactNode }) => {
                 {link.label}
               </Link>
             ))}
-            <a
-              href={INTAKE_WAITLIST_URL} target="_blank" rel="noopener noreferrer"
+            <Link
+              to="/join"
               onClick={() => setMobileOpen(false)}
               className="block rounded-full bg-primary px-5 py-2.5 text-center text-sm font-bold text-primary-foreground"
             >
               Join Intake 1
-            </a>
+            </Link>
             <Link
               to="/contact"
               onClick={() => setMobileOpen(false)}

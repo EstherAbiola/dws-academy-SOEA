@@ -36,6 +36,7 @@ const adminNavItems = [
   { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
   { title: "Instructors", url: "/dashboard/instructors", icon: ShieldCheck },
   { title: "Courses", url: "/dashboard/courses", icon: BookOpen },
+  { title: "Programme learners", url: "/dashboard/programme-learners", icon: GraduationCap },
   { title: "Users", url: "/dashboard/users", icon: Users },
   { title: "Analytics", url: "/dashboard/analytics", icon: BarChart3 },
   { title: "Revenue", url: "/dashboard/revenue", icon: Wallet },
@@ -47,6 +48,7 @@ const operatorNavItems = [
   { title: "Profile", url: "/dashboard/profile", icon: UserCircle },
   { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
   { title: "Courses", url: "/dashboard/courses", icon: BookOpen },
+  { title: "Programme learners", url: "/dashboard/programme-learners", icon: GraduationCap },
   { title: "Users", url: "/dashboard/users", icon: Users },
 ];
 
@@ -55,6 +57,7 @@ const superAdminNavItems = [
   { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
   { title: "Instructors", url: "/dashboard/instructors", icon: ShieldCheck },
   { title: "Courses", url: "/dashboard/courses", icon: BookOpen },
+  { title: "Programme learners", url: "/dashboard/programme-learners", icon: GraduationCap },
   { title: "Events & Gallery", url: "/dashboard/events-gallery", icon: Image },
   { title: "Testimonials", url: "/dashboard/testimonials", icon: MessageSquare },
   { title: "Our Team", url: "/dashboard/faculty", icon: GraduationCap },
@@ -95,7 +98,7 @@ export function AppSidebar() {
           {!collapsed && (
             <div>
               <span className="text-lg font-bold text-sidebar-foreground">
-                LMS Admin
+                SOEA Admin
               </span>
               {isSuperAdmin && (
                 <p className="text-xs text-sidebar-foreground/50">Super Admin</p>
@@ -153,7 +156,7 @@ export function AppSidebar() {
       <SidebarFooter className="p-4">
         <div className={collapsed ? "flex justify-center" : "flex items-center justify-between"}>
           {!collapsed && (
-            <p className="text-xs text-sidebar-foreground/50">© 2026 LMS Admin</p>
+            <p className="text-xs text-sidebar-foreground/50">© 2026 SOEA</p>
           )}
           <ThemeToggle className="text-sidebar-foreground/70 hover:text-sidebar-foreground hover:bg-sidebar-accent h-8 w-8" />
         </div>

@@ -1,6 +1,5 @@
 import { Link } from "react-router-dom";
 import Reveal from "./Reveal";
-import { INTAKE_WAITLIST_URL } from "@/lib/links";
 
 const FinalCta = () => {
   return (
@@ -11,12 +10,12 @@ const FinalCta = () => {
           <span className="text-primary">Grow within it.</span>
         </h2>
         <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
-          <a
-            href={INTAKE_WAITLIST_URL} target="_blank" rel="noopener noreferrer"
+          <Link
+            to="/join"
             className="inline-flex h-12 items-center rounded-full bg-primary px-8 font-extrabold text-primary-foreground transition-transform hover:-translate-y-0.5"
           >
             Join Intake 1
-          </a>
+          </Link>
           <Link
             to="/courses"
             className="inline-flex h-12 items-center rounded-full border border-white/70 px-8 font-bold transition-transform hover:-translate-y-0.5"
