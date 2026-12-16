@@ -55,9 +55,9 @@ const LearningPaths = () => {
                 personal guidance from our faculty.
               </p>
               <ul className="mt-6 flex-1 list-disc space-y-2 pl-5 text-[15.5px] text-foreground/85">
-                <li>Professional Year (12 months) or 3-month option</li>
+                <li>3-month programme or the 12-month Professional Year</li>
                 <li>Live classes, real projects and a year of mentorship</li>
-                <li className="font-bold text-foreground">₦500,000 · start with a ₦200,000 deposit</li>
+                <li className="font-bold text-foreground">₦350,000 for 3 months · ₦500,000 for 12 months</li>
               </ul>
               <Link to="/contact" className="mt-8">
                 <Button>Talk to us about Intake 1</Button>

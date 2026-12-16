@@ -2,9 +2,9 @@ import { Link } from "react-router-dom";
 import Reveal from "./Reveal";
 
 const people = [
-  { name: "Adesuwa Olanrewaju-Dada", role: "Founder", photo: "/profiles/adesuwa.jpg" },
-  { name: "Olayinka Olawunmi Olatunji", role: "Director of Academy", photo: "/profiles/olayinka.jpg" },
-  { name: "Esther Adebiyi", role: "Operations Lead", photo: "/profiles/esther.jpg" },
+  { name: "Adesuwa Olanrewaju-Dada", role: "Founder and Creative Director", photo: "/profiles/adesuwa.jpg" },
+  { name: "Esther Adebiyi", role: "Operations and Technical Lead", photo: "/profiles/esther.jpg" },
+  { name: "Debbie Falade", role: "Community Manager", photo: "/profiles/debbie.jpg" },
 ];
 
 const FacultyPreview = () => {
@@ -13,10 +13,10 @@ const FacultyPreview = () => {
       <div className="mx-auto max-w-[1180px]">
         <Reveal>
           <span className="text-[12px] font-extrabold uppercase tracking-[0.14em] text-amber-700 dark:text-primary">
-            Our faculty
+            Meet the team
           </span>
           <h2 className="mt-3 text-[clamp(30px,4vw,46px)] font-extrabold text-foreground">
-            Taught by people who do the work
+            The people behind your learning
           </h2>
         </Reveal>
         <Reveal delay={100}>
@@ -38,7 +38,7 @@ const FacultyPreview = () => {
               className="col-span-2 flex flex-col justify-between gap-6 rounded-2xl border border-primary/30 bg-[#FFF6DA] p-7 transition-transform hover:-translate-y-1 dark:bg-primary/10 lg:col-span-1 lg:aspect-[3/4]"
             >
               <span className="text-[22px] font-extrabold leading-snug text-foreground">
-                + Guest practitioners in sales, photography and décor
+                + Guest faculty in sales, photography and décor, with more joining in 2027
               </span>
               <span className="self-start border-b-2 border-primary text-sm font-bold text-foreground">
                 Meet the full faculty →

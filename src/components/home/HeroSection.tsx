@@ -10,7 +10,7 @@ const HeroSection = () => {
       <div className="mx-auto grid max-w-[1180px] items-center gap-12 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
         <div>
           <span className="inline-block rounded-full bg-primary/15 px-3.5 py-1.5 text-[11.5px] font-bold uppercase tracking-[0.12em] text-amber-800 dark:text-primary">
-            Africa's business school for the event industry
+            Africa's leading school of events
           </span>
           <h1 className="mt-5 text-[clamp(40px,5.6vw,66px)] font-extrabold leading-[1.04] text-foreground">
             You love events. Now learn the{" "}

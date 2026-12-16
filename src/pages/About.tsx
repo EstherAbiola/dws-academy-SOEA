@@ -32,21 +32,9 @@ const values = [
 ];
 
 const team = [
-  {
-    name: "Adesuwa Olanrewaju-Dada",
-    role: "Founder",
-    image: "/profiles/adesuwa.jpg",
-  },
-  {
-    name: "Olayinka Olawunmi Olatunji",
-    role: "Director of Academy",
-    image: "/profiles/olayinka.jpg",
-  },
-  {
-    name: "Esther Adebiyi",
-    role: "Operations Lead",
-    image: "/profiles/esther.jpg",
-  },
+  { name: "Adesuwa Olanrewaju-Dada", role: "Founder and Creative Director", image: "/profiles/adesuwa.jpg" },
+  { name: "Esther Adebiyi", role: "Operations and Technical Lead", image: "/profiles/esther.jpg" },
+  { name: "Debbie Falade", role: "Community Manager", image: "/profiles/debbie.jpg" },
 ];
 
 const label =
@@ -78,8 +66,8 @@ export default function About() {
             </p>
           </div>
           <img
-            src="/profiles/olayinka.jpg"
-            alt="Olayinka Olawunmi Olatunji, Director of Academy"
+            src="/realistic_event_training.jpg"
+            alt="A School of Events Africa class in session"
             className="h-[420px] w-full rounded-[28px] object-cover md:h-[480px]"
           />
         </div>
@@ -158,7 +146,7 @@ export default function About() {
                   Hybrid · Professional Year
                 </span>
                 <p className="mt-3 text-[26px] font-extrabold text-foreground">
-                  ₦500,000 · from a ₦200,000 deposit
+                  ₦350,000 for 3 months · ₦500,000 for 12 months
                 </p>
                 <p className="mt-2 leading-relaxed text-muted-foreground">
                   Live classes, real projects and a year of mentorship. Intake 1
@@ -181,7 +169,7 @@ export default function About() {
         <div className="mx-auto max-w-[1180px]">
           <Reveal>
             <div className="flex flex-wrap items-end justify-between gap-4">
-              <h2 className={h2}>Our leadership</h2>
+              <h2 className={h2}>The people behind your learning</h2>
               <Link to="/team" className="border-b-2 border-primary text-sm font-bold text-foreground">
                 Meet the whole team →
               </Link>

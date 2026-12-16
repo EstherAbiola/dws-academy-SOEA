@@ -20,49 +20,12 @@ const truncateWords = (text: string, maxWords: number) => {
   return words.slice(0, maxWords).join(" ") + "...";
 };
 
-// Placeholder content — shown until real student reviews exist.
-const placeholderTestimonials: Testimonial[] = [
-  {
-    id: "placeholder-tariq",
-    name: "Tariq Folarin",
-    content:
-      "I stopped pricing out of fear. Six months after the Business of Events course, I restructured my packages and my company finally has margin, not just movement.",
-    jobTitle: "Event Producer",
-    companyName: "Lagos",
-    date: new Date().toISOString(),
-    isActive: true,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    id: "placeholder-ngozi",
-    name: "Ngozi Chukwu",
-    content:
-      "I came in as a decorator with no systems. I left with a registered company, a pricing model and the confidence to say no to the wrong clients.",
-    jobTitle: "Décor Entrepreneur",
-    companyName: "Abuja",
-    date: new Date().toISOString(),
-    isActive: true,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-  {
-    id: "placeholder-kwame",
-    name: "Kwame Mensah",
-    content:
-      "The Financial Structure course changed how I run my books. For the first time, I know exactly what each event actually earns.",
-    jobTitle: "Production Lead",
-    companyName: "Accra",
-    date: new Date().toISOString(),
-    isActive: true,
-    createdAt: new Date().toISOString(),
-    updatedAt: new Date().toISOString(),
-  },
-];
 
 const Testimonials = ({ testimonials }: { testimonials: Testimonial[] }) => {
   const safeTestimonials = Array.isArray(testimonials) ? testimonials : [];
-  const shown = safeTestimonials.length > 0 ? safeTestimonials : placeholderTestimonials;
+  const shown = safeTestimonials;
+  // No sample reviews: the section only appears once real ones are added in the admin dashboard.
+  if (shown.length === 0) return null;
 
   return (
     <section id="testimonials" className="bg-background px-6 py-16 md:py-24">
