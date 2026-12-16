@@ -60,6 +60,9 @@ const emptyForm = {
   paidAt: "",
   note: "",
   sendWelcome: true,
+  // "auto" = open what the amount covers; otherwise a number of instalments' worth.
+  open: "auto",
+  manualBilling: false,
 };
 
 const ProgrammeLearners = () => {
@@ -101,6 +104,8 @@ const ProgrammeLearners = () => {
         paidAt: form.paidAt || undefined,
         note: form.note,
         sendWelcome: form.sendWelcome,
+        instalmentsGranted: form.open === "auto" ? 0 : Number(form.open),
+        manualBilling: form.manualBilling,
       });
       toast.success(res.message);
       setAddOpen(false);
@@ -130,6 +135,32 @@ const ProgrammeLearners = () => {
       toast.error(errorMessage(err, "Couldn't record the payment"));
     } finally {
       setSaving(false);
+    }
+  };
+
+  const openMore = async (learner: AdminLearner, all: boolean) => {
+    const count = learner.instalmentCount ?? 1;
+    const next = all ? count : Math.min(count, learner.instalmentsPaid + 1);
+    try {
+      await programmesApi.adminSetAccess(learner.id, { instalmentsGranted: next });
+      toast.success(all || next === count ? "All modules are open" : "The next set of modules is open");
+      load();
+    } catch (err) {
+      toast.error(errorMessage(err));
+    }
+  };
+
+  const toggleManual = async (learner: AdminLearner) => {
+    try {
+      await programmesApi.adminSetAccess(learner.id, { manualBilling: !learner.manualBilling });
+      toast.success(
+        learner.manualBilling
+          ? "Automatic reminders and pausing are back on"
+          : "You're now managing this learner's payments",
+      );
+      load();
+    } catch (err) {
+      toast.error(errorMessage(err));
     }
   };
 
@@ -242,9 +273,16 @@ const ProgrammeLearners = () => {
                             : ""}
                         </div>
                       </TableCell>
-                      <TableCell>{l.status === "paid" ? "—" : shortDate(l.nextDueAt)}</TableCell>
+                      <TableCell>
+                        {l.status === "paid" ? "—" : l.manualBilling ? "Managed by team" : shortDate(l.nextDueAt)}
+                      </TableCell>
                       <TableCell className="text-sm text-muted-foreground">
                         {l.source === "admin" ? "Added by team" : l.paymentMode === "full" ? "Paystack, in full" : "Paystack, monthly"}
+                        {l.instalmentCount ? (
+                          <div className="text-xs">
+                            Modules open: {l.instalmentsPaid >= l.instalmentCount ? "all" : `${l.instalmentsPaid} of ${l.instalmentCount} sets`}
+                          </div>
+                        ) : null}
                       </TableCell>
                       <TableCell>
                         <Badge className={STATUS[l.status]?.className}>{STATUS[l.status]?.label ?? l.status}</Badge>
@@ -261,7 +299,18 @@ const ProgrammeLearners = () => {
                               {l.status !== "paid" && (
                                 <DropdownMenuItem onClick={() => setPayFor(l)}>Record a payment</DropdownMenuItem>
                               )}
+                              {l.status !== "paid" && (l.instalmentCount ?? 0) > l.instalmentsPaid + 1 && (
+                                <DropdownMenuItem onClick={() => openMore(l, false)}>Open the next set of modules</DropdownMenuItem>
+                              )}
+                              {l.status !== "paid" && (l.instalmentCount ?? 0) > l.instalmentsPaid && (
+                                <DropdownMenuItem onClick={() => openMore(l, true)}>Open all modules</DropdownMenuItem>
+                              )}
                               {l.status !== "paid" && (
+                                <DropdownMenuItem onClick={() => toggleManual(l)}>
+                                  {l.manualBilling ? "Turn automatic reminders back on" : "I'll manage their payments"}
+                                </DropdownMenuItem>
+                              )}
+                              {l.status !== "paid" && !l.manualBilling && (
                                 <DropdownMenuItem onClick={() => togglePause(l)}>
                                   {l.status === "paused" ? "Lift the pause (7 more days)" : "Pause access"}
                                 </DropdownMenuItem>
@@ -357,6 +406,36 @@ const ProgrammeLearners = () => {
                 is due a month after each one, counted from the date of first payment.
               </p>
             )}
+            <div className="grid gap-1.5">
+              <Label htmlFor="pl-open">Modules to open now</Label>
+              <Select value={form.open} onValueChange={(v) => set("open", v)}>
+                <SelectTrigger id="pl-open">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="auto">Whatever the amount paid covers</SelectItem>
+                  {selectedPlan &&
+                    Array.from({ length: selectedPlan.instalmentCount }, (_, i) => i + 1).map((n) => (
+                      <SelectItem key={n} value={String(n)}>
+                        {n === selectedPlan.instalmentCount
+                          ? "All modules"
+                          : `The first ${n === 1 ? "set" : `${n} sets`} (as if instalment ${n} were paid)`}
+                      </SelectItem>
+                    ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <label className="flex items-start gap-2 text-sm">
+              <Checkbox
+                className="mt-0.5"
+                checked={form.manualBilling}
+                onCheckedChange={(v) => set("manualBilling", v === true)}
+              />
+              <span>
+                I'll manage this learner's payments myself
+                <span className="block text-muted-foreground">No due dates, automatic reminders or pausing. Open more modules from their row when they pay.</span>
+              </span>
+            </label>
             <div className="grid gap-1.5">
               <Label htmlFor="pl-note">Note for the team (optional)</Label>
               <Textarea id="pl-note" rows={2} value={form.note} onChange={(e) => set("note", e.target.value)} />
