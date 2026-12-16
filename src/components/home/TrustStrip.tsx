@@ -1,28 +1,23 @@
 import Reveal from "./Reveal";
 
 const stats = [
-  { num: "500+", label: "Professionals Trained" },
-  { num: "17+", label: "Years of Industry Experience" },
-  { num: "Expert", label: "Learn From Practitioners" },
-  { num: "Anywhere", label: "Study at Your Own Pace" },
+  { num: "17 yrs", label: "of DWS Events behind every class" },
+  { num: "1,000+", label: "event pros in our community" },
+  { num: "₦30k", label: "classes start from" },
+  { num: "3", label: "intakes in 2027" },
 ];
 
 const TrustStrip = () => {
   return (
-    <div className="bg-background px-6 pb-12">
+    <div className="border-b border-border bg-background px-6 py-10">
       <Reveal>
-        <div className="mx-auto grid max-w-[1100px] grid-cols-2 overflow-hidden rounded-[20px] border border-border md:grid-cols-4">
+        <div className="mx-auto grid max-w-[1100px] grid-cols-2 gap-y-8 md:grid-cols-4">
           {stats.map((s) => (
-            <div
-              key={s.label}
-              className={`border-border px-5 py-9 text-center max-md:[&:nth-child(-n+2)]:border-b max-md:[&:nth-child(odd)]:border-r md:border-r md:last:border-r-0`}
-            >
-              <div className="text-[30px] font-extrabold tracking-tight text-primary [font-family:'Plus_Jakarta_Sans',sans-serif]">
+            <div key={s.label} className="px-3 text-center">
+              <div className="text-[36px] font-extrabold tracking-tight text-foreground md:text-[40px]">
                 {s.num}
               </div>
-              <div className="mt-2 text-[13px] font-medium text-muted-foreground">
-                {s.label}
-              </div>
+              <div className="mt-1 text-[14px] text-muted-foreground">{s.label}</div>
             </div>
           ))}
         </div>
