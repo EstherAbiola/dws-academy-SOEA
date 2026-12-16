@@ -12,6 +12,7 @@ import {
   MessageSquare,
   Mail,
   ShoppingBag,
+  UserCog,
 } from "lucide-react";
 import { NavLink } from "@/components/NavLink";
 import { useLocation } from "react-router-dom";
@@ -54,6 +55,7 @@ const superAdminNavItems = [
   { title: "Profile", url: "/dashboard/profile", icon: UserCircle },
   { title: "Dashboard", url: "/dashboard", icon: LayoutDashboard },
   { title: "Instructors", url: "/dashboard/instructors", icon: ShieldCheck },
+  { title: "Admin Team", url: "/dashboard/team", icon: UserCog },
   { title: "Courses", url: "/dashboard/courses", icon: BookOpen },
   { title: "Events & Gallery", url: "/dashboard/events-gallery", icon: Image },
   { title: "Testimonials", url: "/dashboard/testimonials", icon: MessageSquare },

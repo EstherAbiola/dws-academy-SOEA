@@ -75,13 +75,11 @@ const Courses = () => {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h1 className="text-2xl font-bold text-foreground">Courses</h1>
-        {!isSuperAdmin && (
-          <Button asChild>
-            <Link to="/dashboard/courses/new">
-              <Plus className="mr-2 h-4 w-4" /> New Course
-            </Link>
-          </Button>
-        )}
+        <Button asChild>
+          <Link to="/dashboard/courses/new">
+            <Plus className="mr-2 h-4 w-4" /> New Course
+          </Link>
+        </Button>
       </div>
 
       <Card>
@@ -116,19 +114,13 @@ const Courses = () => {
           ) : !filtered.length ? (
             <EmptyState
               title="No courses found"
-              description={
-                isSuperAdmin
-                  ? "No courses have been created yet."
-                  : "Create your first course"
-              }
+              description="Create your first course"
               action={
-                !isSuperAdmin ? (
-                  <Button asChild>
-                    <Link to="/dashboard/courses/new">
-                      <Plus className="mr-2 h-4 w-4" /> New Course
-                    </Link>
-                  </Button>
-                ) : undefined
+                <Button asChild>
+                  <Link to="/dashboard/courses/new">
+                    <Plus className="mr-2 h-4 w-4" /> New Course
+                  </Link>
+                </Button>
               }
             />
           ) : (

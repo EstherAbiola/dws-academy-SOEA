@@ -14,13 +14,6 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
 import { TableSkeleton } from "@/components/shared/SkeletonLoader";
 import { EmptyState } from "@/components/shared/EmptyState";
 import {
@@ -49,7 +42,6 @@ const Instructors = () => {
   const [inviteOpen, setInviteOpen] = useState(false);
   const [inviteName, setInviteName] = useState("");
   const [inviteEmail, setInviteEmail] = useState("");
-  const [inviteRole, setInviteRole] = useState<"admin" | "operator">("admin");
   const [search, setSearch] = useState("");
 
   useEffect(() => {
@@ -84,7 +76,6 @@ const Instructors = () => {
       const result = await superAdminApi.inviteInstructor(
         inviteName.trim(),
         inviteEmail.trim(),
-        inviteRole
       );
       setInstructors((current) => {
         const withoutExisting = current.filter(
@@ -94,7 +85,6 @@ const Instructors = () => {
       });
       setInviteName("");
       setInviteEmail("");
-      setInviteRole("admin");
       setInviteOpen(false);
       toast.success(result.message);
     } catch (error) {
@@ -151,18 +141,10 @@ const Instructors = () => {
                   placeholder="jane@example.com"
                 />
               </div>
-              <div className="space-y-2">
-                <Label>Role</Label>
-                <Select value={inviteRole} onValueChange={(v: "admin" | "operator") => setInviteRole(v)}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select a role" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="admin">Admin</SelectItem>
-                    <SelectItem value="operator">Operator (No Analytics)</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+              <p className="text-xs text-muted-foreground">
+                Instructors can create and manage their own courses. To invite
+                super admins or operators, use the Admin Team page.
+              </p>
               <DialogFooter>
                 <Button type="submit" disabled={inviting}>
                   {inviting ? "Sending..." : "Send Invite"}

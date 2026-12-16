@@ -64,6 +64,7 @@ const Analytics = lazy(() => import("./pages/admin/Analytics"));
 const Revenue = lazy(() => import("./pages/admin/Revenue"));
 const Instructors = lazy(() => import("./pages/admin/Instructors"));
 const InstructorDetail = lazy(() => import("./pages/admin/InstructorDetail"));
+const AdminTeam = lazy(() => import("./pages/admin/AdminTeam"));
 const AdminProfile = lazy(() => import("./pages/admin/AdminProfile"));
 const Settings = lazy(() => import("./pages/admin/Settings"));
 const EventsGallery = lazy(() => import("./pages/admin/EventsGallery"));
@@ -277,6 +278,14 @@ const App = () => (
                         <StrictAdminRoute>
                           <InstructorDetail />
                         </StrictAdminRoute>
+                      }
+                    />
+                    <Route
+                      path="team"
+                      element={
+                        <SuperAdminRoute>
+                          <AdminTeam />
+                        </SuperAdminRoute>
                       }
                     />
                   </Route>
