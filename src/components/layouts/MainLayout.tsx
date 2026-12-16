@@ -413,7 +413,7 @@ const MainLayout = ({ children }: { children: React.ReactNode }) => {
               schoolofeventsafrica@gmail.com
               <span className="block sm:inline mt-2 sm:mt-0">
                 <Phone className="inline h-3.5 w-3.5 sm:ml-4 mr-1.5 -mt-0.5 text-yellow-400" />
-                +234 704 375 7985
+                +234 704 375 7985 · +234 806 319 1533
               </span>
             </p>
           </div>
