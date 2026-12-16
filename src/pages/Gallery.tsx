@@ -4,16 +4,16 @@ import { GallerySection } from "@/components/gallery/GallerySection";
 const Gallery = () => {
   return (
     <MainLayout>
-      <div className="pt-8 bg-gradient-to-br from-gray-100 via-white to-gray-100 dark:from-black dark:via-gray-900 dark:to-black min-h-[40vh] flex items-center justify-center">
-        <div className="text-center space-y-4 px-4">
-          <h1 className="text-4xl md:text-5xl font-bold text-slate-900 dark:text-white">
-            Our <span className="text-yellow-400">Gallery</span>
+      <section className="bg-[#F7F6F3] px-6 py-12 dark:bg-[#0F0F10] md:py-16">
+        <div className="mx-auto max-w-[1280px]">
+          <span className="text-[12px] font-extrabold uppercase tracking-[0.14em] text-amber-700 dark:text-primary">
+            Gallery
+          </span>
+          <h1 className="mt-3 text-[clamp(32px,4.5vw,52px)] font-extrabold leading-tight text-foreground">
+            Moments from our classes and events
           </h1>
-          <p className="text-slate-600 dark:text-gray-300 max-w-2xl mx-auto text-lg">
-            Explore moments of excellence from our past academy sessions.
-          </p>
         </div>
-      </div>
+      </section>
       <GallerySection />
     </MainLayout>
   );

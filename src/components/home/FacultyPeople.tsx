@@ -21,7 +21,7 @@ const FacultyPeople = ({ faculty, limit }: { faculty: Faculty[], limit?: number 
         <Reveal>
           <div className="mx-auto mb-10 max-w-xl text-center">
             <span className="text-[11.5px] font-semibold uppercase tracking-[0.16em] text-amber-700">
-              Meet Our Team
+              Our faculty
             </span>
             <h2 className="mt-4 text-[clamp(28px,3.6vw,42px)] font-bold text-[#0B0B0C] dark:text-white">
               Learn From People Building It Now

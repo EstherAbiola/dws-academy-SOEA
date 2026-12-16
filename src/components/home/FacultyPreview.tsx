@@ -1,11 +1,7 @@
 import { Link } from "react-router-dom";
 import Reveal from "./Reveal";
+import { CORE_TEAM as people } from "@/lib/team";
 
-const people = [
-  { name: "Adesuwa Olanrewaju-Dada", role: "Founder and Creative Director", photo: "/profiles/adesuwa.jpg" },
-  { name: "Esther Adebiyi", role: "Operations and Technical Lead", photo: "/profiles/esther.jpg" },
-  { name: "Debbie Falade", role: "Community Manager", photo: "/profiles/debbie.jpg" },
-];
 
 const FacultyPreview = () => {
   return (

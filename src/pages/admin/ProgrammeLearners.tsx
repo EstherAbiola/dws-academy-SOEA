@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { GraduationCap, Layers, MoreHorizontal, Plus } from "lucide-react";
+import { GraduationCap, Layers, Mail, MoreHorizontal, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -138,6 +138,23 @@ const ProgrammeLearners = () => {
     }
   };
 
+  const [testing, setTesting] = useState(false);
+  const sendTests = async () => {
+    setTesting(true);
+    try {
+      const r = await programmesApi.adminTestEmails();
+      if (r.failed.length) {
+        toast.error(`${r.failed.length} of ${r.total} emails failed: ${r.failed[0].message}`);
+      } else {
+        toast.success(`Sent ${r.total} sample emails to ${r.sentTo} (the team note went to ${r.teamInbox})`);
+      }
+    } catch (err) {
+      toast.error(errorMessage(err, "Couldn't send the test emails"));
+    } finally {
+      setTesting(false);
+    }
+  };
+
   const openMore = async (learner: AdminLearner, all: boolean) => {
     const count = learner.instalmentCount ?? 1;
     const next = all ? count : Math.min(count, learner.instalmentsPaid + 1);
@@ -200,6 +217,11 @@ const ProgrammeLearners = () => {
               <Layers className="h-4 w-4" aria-hidden="true" /> Programme modules
             </Button>
           </Link>
+          {canEdit && (
+            <Button variant="outline" className="gap-2" onClick={sendTests} disabled={testing}>
+              <Mail className="h-4 w-4" aria-hidden="true" /> {testing ? "Sending…" : "Send me test emails"}
+            </Button>
+          )}
           {canEdit && (
             <Button className="gap-2 font-bold" onClick={() => setAddOpen(true)}>
               <Plus className="h-4 w-4" aria-hidden="true" /> Add a learner who paid before

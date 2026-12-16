@@ -168,6 +168,13 @@ export const programmesApi = {
   adminPause: (id: string): Promise<{ message: string }> =>
     api.post(`/api/programmes/admin/learners/${id}/pause`).then((r) => r.data),
 
+  adminTestEmails: (): Promise<{
+    sentTo: string;
+    teamInbox: string;
+    total: number;
+    failed: { name: string; message: string }[];
+  }> => api.post("/api/programmes/admin/test-emails").then((r) => r.data),
+
   adminModules: (): Promise<{ courses: ModuleCourse[]; moduleCount: number }> =>
     api.get("/api/programmes/admin/modules").then((r) => r.data),
 
