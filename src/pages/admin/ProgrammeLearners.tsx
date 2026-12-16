@@ -1,0 +1,413 @@
+import { useCallback, useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { GraduationCap, Layers, MoreHorizontal, Plus } from "lucide-react";
+import { toast } from "sonner";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { EmptyState } from "@/components/shared/EmptyState";
+import { TableSkeleton } from "@/components/shared/SkeletonLoader";
+import { useAuthStore } from "@/stores/authStore";
+import {
+  errorMessage,
+  naira,
+  programmesApi,
+  shortDate,
+  type AdminLearner,
+  type AdminLearnersResponse,
+} from "@/api/programmes";
+
+const STATUS: Record<string, { label: string; className: string }> = {
+  active: { label: "Active", className: "bg-green-100 text-green-900 hover:bg-green-100" },
+  paid: { label: "Paid in full", className: "bg-emerald-100 text-emerald-900 hover:bg-emerald-100" },
+  paused: { label: "Paused", className: "bg-orange-100 text-orange-900 hover:bg-orange-100" },
+  cancelled: { label: "Cancelled", className: "bg-muted text-muted-foreground hover:bg-muted" },
+};
+
+const emptyForm = {
+  name: "",
+  email: "",
+  phone: "",
+  programmeSlug: "professional-year",
+  intake: "",
+  amountPaid: "",
+  paidAt: "",
+  note: "",
+  sendWelcome: true,
+};
+
+const ProgrammeLearners = () => {
+  const role = useAuthStore((s) => s.user?.role);
+  const canEdit = role === "admin" || role === "super-admin";
+  const [data, setData] = useState<AdminLearnersResponse | null>(null);
+  const [addOpen, setAddOpen] = useState(false);
+  const [form, setForm] = useState(emptyForm);
+  const [saving, setSaving] = useState(false);
+  const [payFor, setPayFor] = useState<AdminLearner | null>(null);
+  const [payAmount, setPayAmount] = useState("");
+  const [payNote, setPayNote] = useState("");
+
+  const load = useCallback(() => {
+    programmesApi
+      .adminLearners()
+      .then(setData)
+      .catch((err) => {
+        toast.error(errorMessage(err, "Couldn't load programme learners"));
+        setData({ learners: [], stats: { total: 0, paidInFull: 0, dueThisWeek: 0, paused: 0, collected: 0 }, programmes: [], intakes: [] });
+      });
+  }, []);
+
+  useEffect(load, [load]);
+
+  const set = (key: keyof typeof emptyForm, value: string | boolean) =>
+    setForm((f) => ({ ...f, [key]: value }));
+
+  const submitAdd = async () => {
+    setSaving(true);
+    try {
+      const res = await programmesApi.adminEnrol({
+        name: form.name.trim(),
+        email: form.email.trim(),
+        phone: form.phone.trim(),
+        programmeSlug: form.programmeSlug,
+        intake: form.intake || undefined,
+        amountPaid: Number(form.amountPaid.replace(/[^\d.]/g, "")),
+        paidAt: form.paidAt || undefined,
+        note: form.note,
+        sendWelcome: form.sendWelcome,
+      });
+      toast.success(res.message);
+      setAddOpen(false);
+      setForm(emptyForm);
+      load();
+    } catch (err) {
+      toast.error(errorMessage(err, "Couldn't add the learner"));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const submitPayment = async () => {
+    if (!payFor) return;
+    setSaving(true);
+    try {
+      await programmesApi.adminRecordPayment(payFor.id, {
+        amount: Number(payAmount.replace(/[^\d.]/g, "")),
+        note: payNote,
+      });
+      toast.success("Payment recorded");
+      setPayFor(null);
+      setPayAmount("");
+      setPayNote("");
+      load();
+    } catch (err) {
+      toast.error(errorMessage(err, "Couldn't record the payment"));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const togglePause = async (learner: AdminLearner) => {
+    try {
+      if (learner.status === "paused") {
+        await programmesApi.adminResume(learner.id, 7);
+        toast.success("Access restored, with 7 more days to pay");
+      } else {
+        await programmesApi.adminPause(learner.id);
+        toast.success("Access paused");
+      }
+      load();
+    } catch (err) {
+      toast.error(errorMessage(err));
+    }
+  };
+
+  const stats = data?.stats;
+  const selectedPlan = data?.programmes.find((p) => p.slug === form.programmeSlug);
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <div className="mb-1 flex items-center gap-3">
+            <GraduationCap className="h-6 w-6 text-muted-foreground" aria-hidden="true" />
+            <h1 className="text-2xl font-bold text-foreground">Programme learners</h1>
+          </div>
+          <p className="ml-9 text-sm text-muted-foreground">
+            Hybrid 3-month and 12-month learners, what they've paid and what's due
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Link to="/dashboard/programme-modules">
+            <Button variant="outline" className="gap-2">
+              <Layers className="h-4 w-4" aria-hidden="true" /> Programme modules
+            </Button>
+          </Link>
+          {canEdit && (
+            <Button className="gap-2 font-bold" onClick={() => setAddOpen(true)}>
+              <Plus className="h-4 w-4" aria-hidden="true" /> Add a learner who paid before
+            </Button>
+          )}
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+        {[
+          ["On a programme", stats?.total ?? "–"],
+          ["Paid in full", stats?.paidInFull ?? "–"],
+          ["Due in the next 7 days", stats?.dueThisWeek ?? "–"],
+          ["Paused", stats?.paused ?? "–"],
+          ["Collected", stats ? naira(stats.collected) : "–"],
+        ].map(([label, value]) => (
+          <Card key={label as string}>
+            <CardContent className="p-4">
+              <p className="text-[13px] text-muted-foreground">{label}</p>
+              <p className="mt-1 text-2xl font-extrabold text-foreground">{value}</p>
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+
+      <Card>
+        <CardContent className="p-0">
+          {!data ? (
+            <div className="p-4">
+              <TableSkeleton />
+            </div>
+          ) : data.learners.length === 0 ? (
+            <EmptyState
+              title="No programme learners yet"
+              description="Learners appear here as soon as they pay on Paystack, or when you add someone who paid before."
+            />
+          ) : (
+            <div className="overflow-x-auto">
+              <Table className="min-w-[900px]">
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Learner</TableHead>
+                    <TableHead>Programme</TableHead>
+                    <TableHead>Paid</TableHead>
+                    <TableHead>Next due</TableHead>
+                    <TableHead>How</TableHead>
+                    <TableHead>Status</TableHead>
+                    {canEdit && <TableHead className="w-12"><span className="sr-only">Actions</span></TableHead>}
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {data.learners.map((l) => (
+                    <TableRow key={l.id}>
+                      <TableCell>
+                        <div className="font-semibold text-foreground">{l.user?.name}</div>
+                        <div className="text-xs text-muted-foreground">
+                          {l.user?.email}
+                          {l.phone ? ` · ${l.phone}` : ""}
+                        </div>
+                      </TableCell>
+                      <TableCell>
+                        <div>{l.programme?.name}</div>
+                        <div className="text-xs text-muted-foreground">{l.intake}</div>
+                      </TableCell>
+                      <TableCell>
+                        <div className="font-semibold">{naira(l.amountPaid)}</div>
+                        <div className="text-xs text-muted-foreground">
+                          of {naira(l.programme?.price ?? 0)}
+                          {l.paymentMode === "instalment" && l.instalmentCount
+                            ? ` · ${l.instalmentsPaid} of ${l.instalmentCount}`
+                            : ""}
+                        </div>
+                      </TableCell>
+                      <TableCell>{l.status === "paid" ? "—" : shortDate(l.nextDueAt)}</TableCell>
+                      <TableCell className="text-sm text-muted-foreground">
+                        {l.source === "admin" ? "Added by team" : l.paymentMode === "full" ? "Paystack, in full" : "Paystack, monthly"}
+                      </TableCell>
+                      <TableCell>
+                        <Badge className={STATUS[l.status]?.className}>{STATUS[l.status]?.label ?? l.status}</Badge>
+                      </TableCell>
+                      {canEdit && (
+                        <TableCell>
+                          <DropdownMenu>
+                            <DropdownMenuTrigger asChild>
+                              <Button variant="ghost" size="icon" aria-label={`Actions for ${l.user?.name}`}>
+                                <MoreHorizontal className="h-4 w-4" />
+                              </Button>
+                            </DropdownMenuTrigger>
+                            <DropdownMenuContent align="end">
+                              {l.status !== "paid" && (
+                                <DropdownMenuItem onClick={() => setPayFor(l)}>Record a payment</DropdownMenuItem>
+                              )}
+                              {l.status !== "paid" && (
+                                <DropdownMenuItem onClick={() => togglePause(l)}>
+                                  {l.status === "paused" ? "Lift the pause (7 more days)" : "Pause access"}
+                                </DropdownMenuItem>
+                              )}
+                              {l.status === "paid" && (
+                                <DropdownMenuItem disabled>Paid in full, nothing to do</DropdownMenuItem>
+                              )}
+                            </DropdownMenuContent>
+                          </DropdownMenu>
+                        </TableCell>
+                      )}
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          )}
+        </CardContent>
+      </Card>
+
+      <Dialog open={addOpen} onOpenChange={setAddOpen}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Add a learner who paid before</DialogTitle>
+            <DialogDescription>
+              Their account is made (or found by email), the modules their payment covers open
+              straight away, and they get the welcome email. Reminders for anything left work as
+              for everyone else.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-1.5">
+                <Label htmlFor="pl-name">Full name</Label>
+                <Input id="pl-name" value={form.name} onChange={(e) => set("name", e.target.value)} />
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor="pl-email">Email</Label>
+                <Input id="pl-email" type="email" value={form.email} onChange={(e) => set("email", e.target.value)} />
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor="pl-phone">Phone (WhatsApp)</Label>
+                <Input id="pl-phone" type="tel" placeholder="+234" value={form.phone} onChange={(e) => set("phone", e.target.value)} />
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor="pl-intake">Intake</Label>
+                <Select value={form.intake} onValueChange={(v) => set("intake", v)}>
+                  <SelectTrigger id="pl-intake">
+                    <SelectValue placeholder="Next intake" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {(data?.intakes ?? []).map((i) => (
+                      <SelectItem key={i.label} value={i.label}>{i.label}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <div className="grid gap-1.5">
+              <Label htmlFor="pl-plan">Programme</Label>
+              <Select value={form.programmeSlug} onValueChange={(v) => set("programmeSlug", v)}>
+                <SelectTrigger id="pl-plan">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {(data?.programmes ?? []).map((p) => (
+                    <SelectItem key={p.slug} value={p.slug}>
+                      {p.name} · {naira(p.price)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-1.5">
+                <Label htmlFor="pl-amount">Amount paid so far (₦)</Label>
+                <Input
+                  id="pl-amount"
+                  inputMode="numeric"
+                  value={form.amountPaid}
+                  onChange={(e) => set("amountPaid", e.target.value)}
+                  placeholder={selectedPlan ? String(selectedPlan.instalmentAmount) : ""}
+                />
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor="pl-date">Date of first payment</Label>
+                <Input id="pl-date" type="date" value={form.paidAt} onChange={(e) => set("paidAt", e.target.value)} />
+              </div>
+            </div>
+            {selectedPlan && (
+              <p className="text-[13px] text-muted-foreground">
+                Monthly instalments are {naira(selectedPlan.instalmentAmount)}. Their next payment
+                is due a month after each one, counted from the date of first payment.
+              </p>
+            )}
+            <div className="grid gap-1.5">
+              <Label htmlFor="pl-note">Note for the team (optional)</Label>
+              <Textarea id="pl-note" rows={2} value={form.note} onChange={(e) => set("note", e.target.value)} />
+            </div>
+            <label className="flex items-center gap-2 text-sm">
+              <Checkbox checked={form.sendWelcome} onCheckedChange={(v) => set("sendWelcome", v === true)} />
+              Send the welcome email now
+            </label>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setAddOpen(false)}>Cancel</Button>
+            <Button
+              className="font-bold"
+              onClick={submitAdd}
+              disabled={saving || !form.name || !form.email || !form.amountPaid}
+            >
+              {saving ? "Adding…" : "Add learner"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={Boolean(payFor)} onOpenChange={(open) => !open && setPayFor(null)}>
+        <DialogContent className="sm:max-w-md">
+          <DialogHeader>
+            <DialogTitle>Record a payment</DialogTitle>
+            <DialogDescription>
+              For {payFor?.user?.name}. Use this only for money received outside Paystack. Any
+              modules it covers open straight away and they get a receipt.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4">
+            <div className="grid gap-1.5">
+              <Label htmlFor="rp-amount">Amount received (₦)</Label>
+              <Input id="rp-amount" inputMode="numeric" value={payAmount} onChange={(e) => setPayAmount(e.target.value)} />
+            </div>
+            <div className="grid gap-1.5">
+              <Label htmlFor="rp-note">Note (optional)</Label>
+              <Input id="rp-note" value={payNote} onChange={(e) => setPayNote(e.target.value)} />
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setPayFor(null)}>Cancel</Button>
+            <Button className="font-bold" onClick={submitPayment} disabled={saving || !payAmount}>
+              {saving ? "Saving…" : "Record payment"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+};
+
+export default ProgrammeLearners;

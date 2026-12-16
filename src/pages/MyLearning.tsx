@@ -8,12 +8,21 @@ import { Badge } from "@/components/ui/badge";
 import MainLayout from "@/components/layouts/MainLayout";
 import { useEnrollmentStore } from "@/stores/enrollmentStore";
 import { api } from "@/services/api";
+import { programmesApi, type ProgrammeSummary } from "@/api/programmes";
 import type { Course } from "@/types";
 
 const MyLearning = () => {
   const { enrolledCourses } = useEnrollmentStore();
   const [courses, setCourses] = useState<Course[]>([]);
   const [loading, setLoading] = useState(true);
+  const [programmes, setProgrammes] = useState<ProgrammeSummary[]>([]);
+
+  useEffect(() => {
+    programmesApi
+      .mine()
+      .then((r) => setProgrammes(r.enrolments))
+      .catch(() => setProgrammes([]));
+  }, []);
 
   useEffect(() => {
     api.getCourses().then((all) => {
@@ -51,6 +60,30 @@ const MyLearning = () => {
         <p className="text-muted-foreground mb-8">
           Continue where you left off
         </p>
+
+        {programmes.map((p) => (
+          <Link
+            key={p.id}
+            to="/my-programme"
+            className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-primary bg-amber-50 p-5 transition-colors hover:bg-amber-100 dark:bg-amber-950/20"
+          >
+            <div>
+              <p className="text-xs font-extrabold uppercase tracking-wide text-amber-800 dark:text-primary">
+                {p.status === "paused" ? "Access paused" : "Your programme"}
+              </p>
+              <p className="mt-1 text-lg font-extrabold text-foreground">{p.programme.name}</p>
+              <p className="text-sm text-muted-foreground">
+                {p.modules.filter((m) => m.unlocked).length} of {p.modules.length} modules open
+                {p.balance > 0 && p.nextDueAt
+                  ? ` · next payment ${new Date(p.nextDueAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`
+                  : ""}
+              </p>
+            </div>
+            <span className="rounded-full bg-primary px-5 py-2 text-sm font-bold text-primary-foreground">
+              Go to my programme
+            </span>
+          </Link>
+        ))}
 
         {courses.length === 0 ? (
           <div className="text-center py-20 space-y-4">

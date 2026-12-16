@@ -2,7 +2,6 @@ import { Link } from "react-router-dom";
 import { Heart, Sparkles, Users } from "lucide-react";
 import MainLayout from "@/components/layouts/MainLayout";
 import Reveal from "@/components/home/Reveal";
-import { INTAKE_WAITLIST_URL } from "@/lib/links";
 
 const stats = [
   { value: "17 yrs", label: "of DWS Events" },
@@ -153,12 +152,12 @@ export default function About() {
                   Live classes, real projects and a year of mentorship. Intake 1
                   starts 19 January.
                 </p>
-                <a
-                  href={INTAKE_WAITLIST_URL} target="_blank" rel="noopener noreferrer"
+                <Link
+                  to="/join"
                   className="mt-6 inline-flex h-11 items-center rounded-full bg-primary px-6 font-extrabold text-primary-foreground transition-transform hover:-translate-y-0.5"
                 >
-                  Join the Intake 1 community
-                </a>
+                  See the plans and enrol
+                </Link>
               </div>
             </div>
           </Reveal>
@@ -207,12 +206,12 @@ export default function About() {
           >
             Start the free class
           </Link>
-          <a
-            href={INTAKE_WAITLIST_URL} target="_blank" rel="noopener noreferrer"
+          <Link
+            to="/join"
             className="inline-flex h-12 items-center rounded-full border-2 border-[#141414] px-7 font-extrabold transition-transform hover:-translate-y-0.5"
           >
             Join Intake 1
-          </a>
+          </Link>
         </div>
       </section>
     </MainLayout>

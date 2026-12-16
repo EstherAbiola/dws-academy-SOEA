@@ -50,6 +50,8 @@ const BookPreorder = lazy(() => import("./pages/BookPreorder"));
 const BookPreorderSuccess = lazy(() => import("./pages/BookPreorderSuccess"));
 const GetStarted = lazy(() => import("./pages/GetStarted"));
 const FAQ = lazy(() => import("./pages/FAQ"));
+const Join = lazy(() => import("./pages/Join"));
+const MyProgramme = lazy(() => import("./pages/MyProgramme"));
 
 // Admin dashboard — never loaded for a signed-out visitor.
 const DashboardLayout = lazy(() =>
@@ -75,6 +77,8 @@ const AdminTestimonials = lazy(() => import("./pages/admin/Testimonials"));
 const AdminFaculty = lazy(() => import("./pages/admin/Faculty"));
 const BookPreorders = lazy(() => import("./pages/admin/BookPreorders"));
 const NewsletterSubscribers = lazy(() => import("./pages/admin/NewsletterSubscribers"));
+const ProgrammeLearners = lazy(() => import("./pages/admin/ProgrammeLearners"));
+const ProgrammeModules = lazy(() => import("./pages/admin/ProgrammeModules"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -131,6 +135,7 @@ const App = () => (
                   <Route path="/team" element={<Team />} />
                   <Route path="/services" element={<Services />} />
                   <Route path="/faq" element={<FAQ />} />
+                  <Route path="/join" element={<Join />} />
                   <Route path="/get" element={<GetStarted />} />
                   <Route
                     path="/payment/success"
@@ -146,6 +151,14 @@ const App = () => (
                     element={
                       <ProtectedRoute>
                         <MyLearning />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/my-programme"
+                    element={
+                      <ProtectedRoute>
+                        <MyProgramme />
                       </ProtectedRoute>
                     }
                   />
@@ -259,6 +272,8 @@ const App = () => (
                         </StrictAdminRoute>
                       }
                     />
+                    <Route path="programme-learners" element={<ProgrammeLearners />} />
+                    <Route path="programme-modules" element={<ProgrammeModules />} />
                     <Route
                       path="book-preorders"
                       element={
