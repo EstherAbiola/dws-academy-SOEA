@@ -46,9 +46,9 @@ const HeroSection = () => {
 
         <div className="relative">
           <img
-            src="/realistic_event_training.jpg"
-            alt="A School of Events Africa class in session"
-            className="h-[420px] w-full rounded-[28px] object-cover md:h-[520px]"
+            src="/soea-class-2026.jpg"
+            alt="School of Events Africa learners with their facilitator"
+            className="h-[420px] w-full rounded-[28px] object-cover object-top md:h-[520px]"
           />
           <div className="absolute -bottom-6 left-4 right-4 rounded-2xl border border-primary/25 bg-card p-5 shadow-[0_20px_50px_rgba(60,40,0,0.18)] sm:left-[-24px] sm:right-auto sm:max-w-[340px] md:bottom-8">
             <div className="text-xs font-extrabold uppercase tracking-[0.1em] text-amber-700 dark:text-primary">
