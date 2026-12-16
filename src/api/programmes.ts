@@ -74,6 +74,8 @@ export interface AdminLearner {
   instalmentCount?: number;
   nextDueAt: string | null;
   source: string;
+  instalmentsGranted: number;
+  manualBilling: boolean;
   createdAt: string;
 }
 
@@ -143,6 +145,8 @@ export const programmesApi = {
     paidAt?: string;
     note?: string;
     sendWelcome?: boolean;
+    instalmentsGranted?: number;
+    manualBilling?: boolean;
   }): Promise<{ message: string; accountCreated: boolean; id: string }> =>
     api.post("/api/programmes/admin/learners", body).then((r) => r.data),
 
@@ -151,6 +155,12 @@ export const programmesApi = {
     body: { amount: number; paidAt?: string; note?: string },
   ): Promise<{ message: string }> =>
     api.post(`/api/programmes/admin/learners/${id}/payments`, body).then((r) => r.data),
+
+  adminSetAccess: (
+    id: string,
+    body: { instalmentsGranted?: number; manualBilling?: boolean },
+  ): Promise<{ message: string; opened: number }> =>
+    api.patch(`/api/programmes/admin/learners/${id}/access`, body).then((r) => r.data),
 
   adminResume: (id: string, extendDays = 0): Promise<{ message: string }> =>
     api.post(`/api/programmes/admin/learners/${id}/resume`, { extendDays }).then((r) => r.data),
