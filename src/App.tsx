@@ -11,6 +11,7 @@ import ScrollToHash from "@/components/ScrollToHash";
 import {
   ProtectedAdminRoute,
   StrictAdminRoute,
+  SuperAdminRoute,
 } from "@/components/admin/ProtectedAdminRoute";
 
 // Eager: the entry points a first-time visitor actually lands on.
