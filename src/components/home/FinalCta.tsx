@@ -1,28 +1,32 @@
 import { Link } from "react-router-dom";
-import { Button } from "@/components/ui/button";
 import Reveal from "./Reveal";
+import { INTAKE_WAITLIST_URL } from "@/lib/links";
 
 const FinalCta = () => {
   return (
-    <section className="bg-background px-6 py-12 text-center md:py-16">
+    <section className="bg-[#141414] px-6 py-16 text-center text-white md:py-24">
       <Reveal>
-        <h2 className="mx-auto max-w-[720px] text-[clamp(30px,4.4vw,50px)] font-bold text-foreground">
-          Ready to Build Your Future in the Event Industry?
+        <h2 className="mx-auto max-w-[820px] text-[clamp(32px,4.6vw,54px)] font-extrabold leading-[1.08]">
+          Don't just work in the industry.{" "}
+          <span className="text-primary">Grow within it.</span>
         </h2>
-        <p className="mx-auto mt-5 max-w-[520px] text-[16.5px] text-muted-foreground">
-          Join thousands of professionals building the future of events
-          across Africa.
-        </p>
-        <div className="mt-9 flex flex-wrap items-center justify-center gap-4">
-          <Link to="/courses">
-            <Button size="lg">Explore Courses</Button>
-          </Link>
-          <Link to="/contact">
-            <Button size="lg" variant="outline">
-              Book a Clarity Call
-            </Button>
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
+          <a
+            href={INTAKE_WAITLIST_URL} target="_blank" rel="noopener noreferrer"
+            className="inline-flex h-12 items-center rounded-full bg-primary px-8 font-extrabold text-primary-foreground transition-transform hover:-translate-y-0.5"
+          >
+            Join Intake 1
+          </a>
+          <Link
+            to="/courses"
+            className="inline-flex h-12 items-center rounded-full border border-white/70 px-8 font-bold transition-transform hover:-translate-y-0.5"
+          >
+            Start the free class
           </Link>
         </div>
+        <p className="mt-6 text-[15px] text-white/70">
+          Free webinar on the first Wednesday of every month, 7pm
+        </p>
       </Reveal>
     </section>
   );

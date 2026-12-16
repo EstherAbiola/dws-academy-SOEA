@@ -25,7 +25,7 @@ const faculties = [
     icon: Video,
     title: "Media & Content Creation",
     desc: "Documenting, marketing and storytelling for the modern event brand.",
-    available: false,
+    available: true,
   },
   {
     icon: Radio,

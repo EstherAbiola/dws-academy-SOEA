@@ -1,60 +1,69 @@
 import { Link } from "react-router-dom";
+import { Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { INTAKE_WAITLIST_URL } from "@/lib/links";
 
-const beams = [
-  { left: "12%", delay: "0s" },
-  { left: "38%", delay: "-4s" },
-  { left: "64%", delay: "-8s" },
-  { left: "88%", delay: "-2s" },
-];
+const perks = ["Online or hybrid", "Classes from ₦30,000", "Pay in instalments", "Certificate"];
 
 const HeroSection = () => {
   return (
-    <section className="relative min-h-[90vh] flex items-center justify-center overflow-hidden bg-background px-6 pt-40 pb-24 md:pt-48 md:pb-28">
-      <div
-        className="pointer-events-none absolute inset-0"
-        style={{
-          background:
-            "radial-gradient(circle at 18% 30%, rgba(244,180,0,0.10), transparent 40%), radial-gradient(circle at 85% 20%, rgba(244,180,0,0.07), transparent 45%)",
-        }}
-      />
-      {beams.map((b, i) => (
-        <span
-          key={i}
-          className="animate-beam-drift pointer-events-none absolute top-[-10%] h-[120%] w-px opacity-50"
-          style={{
-            left: b.left,
-            animationDelay: b.delay,
-            background:
-              "linear-gradient(to bottom, transparent, rgba(244,180,0,0.35), transparent)",
-          }}
-        />
-      ))}
+    <section className="bg-[#FFFBEF] dark:bg-[#111113] px-6 pt-14 pb-20 md:pt-16 md:pb-24">
+      <div className="mx-auto grid max-w-[1180px] items-center gap-12 lg:grid-cols-[1.05fr_1fr] lg:gap-14">
+        <div>
+          <span className="inline-block rounded-full bg-primary/15 px-3.5 py-1.5 text-[11.5px] font-bold uppercase tracking-[0.12em] text-amber-800 dark:text-primary">
+            Africa's leading school of events
+          </span>
+          <h1 className="mt-5 text-[clamp(40px,5.6vw,66px)] font-extrabold leading-[1.04] text-foreground">
+            You love events. Now learn the{" "}
+            <span className="bg-[linear-gradient(transparent_60%,hsl(var(--primary))_60%)] dark:bg-none dark:text-primary">
+              business of events.
+            </span>
+          </h1>
+          <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">
+            Pricing, contracts, clients, teams and profit, taught by
+            practitioners who run event businesses every week. For planners,
+            decorators, caterers, MCs, vendors and venue owners.
+          </p>
+          <div className="mt-9 flex flex-wrap gap-4">
+            <Link to="/courses">
+              <Button size="lg">Start the free class</Button>
+            </Link>
+            <a href={INTAKE_WAITLIST_URL} target="_blank" rel="noopener noreferrer">
+              <Button size="lg" variant="outline" className="border-foreground/80 bg-transparent hover:bg-foreground/5 hover:text-foreground">
+                Secure your Intake 1 seat
+              </Button>
+            </a>
+          </div>
+          <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
+            {perks.map((p) => (
+              <li key={p} className="flex items-center gap-1.5">
+                <Check className="h-4 w-4 text-amber-600 dark:text-primary" strokeWidth={2.5} />
+                {p}
+              </li>
+            ))}
+          </ul>
+        </div>
 
-      <div className="relative z-10 mx-auto max-w-3xl text-center">
-        <span className="text-[11.5px] font-semibold uppercase tracking-[0.16em] text-primary">
-          Africa's Business School for the Event Industry
-        </span>
-        <h1 className="mt-5 text-[clamp(38px,6vw,66px)] font-bold leading-[1.06] text-foreground">
-          Africa's School for{" "}
-          <span className="text-primary">Event Professionals</span>
-        </h1>
-        <p className="mx-auto mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">
-          Build the skills, systems and business required to succeed in
-          today's event industry. Whether you're an event planner, decorator,
-          photographer, MC, production expert or venue owner, School of
-          Events Africa gives you practical education from professionals
-          building real businesses.
-        </p>
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
-          <Link to="/courses">
-            <Button size="lg">Explore Courses</Button>
-          </Link>
-          <Link to="/contact">
-            <Button size="lg" variant="outline">
-              Book a Clarity Call
-            </Button>
-          </Link>
+        <div className="relative">
+          <img
+            src="/realistic_event_training.jpg"
+            alt="A School of Events Africa class in session"
+            className="h-[420px] w-full rounded-[28px] object-cover md:h-[520px]"
+          />
+          <div className="absolute -bottom-6 left-4 right-4 rounded-2xl border border-primary/25 bg-card p-5 shadow-[0_20px_50px_rgba(60,40,0,0.18)] sm:left-[-24px] sm:right-auto sm:max-w-[340px] md:bottom-8">
+            <div className="text-xs font-extrabold uppercase tracking-[0.1em] text-amber-700 dark:text-primary">
+              Free · Module 5, Lesson 1
+            </div>
+            <div className="mt-2 text-lg font-extrabold leading-snug text-foreground">
+              Business Foundations: Structure, Niche and Positioning
+            </div>
+            <Link
+              to="/courses"
+              className="mt-3 inline-block border-b-2 border-primary text-sm font-bold text-foreground"
+            >
+              Watch now, free →
+            </Link>
+          </div>
         </div>
       </div>
     </section>

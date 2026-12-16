@@ -2,13 +2,14 @@ import { useEffect, useState } from "react";
 import MainLayout from "@/components/layouts/MainLayout";
 import HeroSection from "@/components/home/HeroSection";
 import TrustStrip from "@/components/home/TrustStrip";
-import WhoWeAre from "@/components/home/WhoWeAre";
-import Partners from "@/components/home/Partners";
+import LearningPaths from "@/components/home/LearningPaths";
 import FeaturedCourses from "@/components/home/FeaturedCourses";
+import IntakeCalendar from "@/components/home/IntakeCalendar";
+import FacultyPreview from "@/components/home/FacultyPreview";
 import Books from "@/components/home/Books";
 import Testimonials from "@/components/home/Testimonials";
-import Insights from "@/components/home/Insights";
-import Newsletter from "@/components/home/Newsletter";
+import Scholarships from "@/components/home/Scholarships";
+import ArticlesNewsletter from "@/components/home/ArticlesNewsletter";
 
 import FinalCta from "@/components/home/FinalCta";
 import { api } from "@/services/api";
@@ -62,14 +63,14 @@ const Index = () => {
     <MainLayout>
       <HeroSection />
       <TrustStrip />
-      <WhoWeAre />
-      <Partners />
+      <LearningPaths />
       <FeaturedCourses courses={courses} loading={loadingCourses} />
+      <IntakeCalendar />
+      <FacultyPreview />
       <Books />
       <Testimonials testimonials={testimonials} />
-      <Insights />
-      <Newsletter />
-
+      <Scholarships />
+      <ArticlesNewsletter />
       <FinalCta />
     </MainLayout>
   );

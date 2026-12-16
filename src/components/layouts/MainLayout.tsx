@@ -7,7 +7,6 @@ import {
   LogOut,
   Phone,
   Mail,
-  Clock,
   LayoutDashboard,
   BookOpen,
   MessageCircle,
@@ -20,6 +19,7 @@ import { useAuthStore } from "@/stores/authStore";
 import { useToast } from "@/components/ui/use-toast";
 import { newsletterApi } from "@/api/newsletter";
 import { errorMessage } from "@/lib/utils";
+import { INTAKE_WAITLIST_URL } from "@/lib/links";
 
 const MainLayout = ({ children }: { children: React.ReactNode }) => {
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -71,36 +71,36 @@ const MainLayout = ({ children }: { children: React.ReactNode }) => {
   const navLinks = [
     { to: "/", label: "Home" },
     { to: "/courses", label: "Courses" },
+    { to: "/team#faculties", label: "Our Faculty" },
     { to: "/books/money-on-the-table", label: "Books" },
-    { to: "/team", label: "Our Team" },
     { to: "/gallery", label: "Gallery" },
-    { to: "/#insights", label: "Articles" },
+    { to: "/team", label: "Our Team" },
   ];
 
   return (
     <div className="min-h-screen flex flex-col">
-      {/* Top bar */}
-      <div className="bg-black text-yellow-400 text-xs py-2 hidden md:block">
-        <div className="container mx-auto px-4 flex items-center justify-between">
-          <div className="flex items-center gap-6">
-            <span className="flex items-center gap-1.5">
-              <Phone className="h-3 w-3" /> +234 806 319 1533
-            </span>
-            <span className="flex items-center gap-1.5">
-              <Mail className="h-3 w-3" /> schoolofeventsafrica@gmail.com
-            </span>
-          </div>
-          <span className="flex items-center gap-1.5">
-            <Clock className="h-3 w-3" /> Mon - Fri: 9:00 - 17:00
-          </span>
+      {/* Launch banner */}
+      <div className="bg-primary text-primary-foreground text-[13px] font-semibold">
+        <div className="container mx-auto px-4 py-2.5 flex flex-wrap items-center justify-center gap-x-5 gap-y-1.5 text-center">
+          <span>We're live! Lesson 1 of The Eventpreneur is FREE</span>
+          <span className="hidden sm:inline opacity-50" aria-hidden="true">·</span>
+          <span className="hidden sm:inline">Intake 1 starts 19 January</span>
+          <span className="hidden md:inline opacity-50" aria-hidden="true">·</span>
+          <span className="hidden md:inline">Early-bird ends 12 January</span>
+          <Link
+            to="/courses"
+            className="rounded-full bg-white px-3.5 py-1 text-xs font-bold text-[#141414] transition-transform hover:-translate-y-0.5"
+          >
+            Take the free class →
+          </Link>
         </div>
       </div>
 
-      <header className="sticky top-0 z-50 border-b border-white/10 bg-[#0B0B0C]/80 backdrop-blur-md">
+      <header className="sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur-md">
         <div className="container mx-auto px-4 flex h-20 items-center justify-between gap-4">
           <Link to="/" className="flex shrink-0 items-center gap-2 md:gap-3 font-bold focus:outline-none">
             <img src="/school-logo.jpeg" alt="" className="h-10 w-10 rounded-full object-cover md:h-11 md:w-11" />
-            <span className="font-bold text-white tracking-tight whitespace-nowrap text-lg xl:text-xl hidden sm:block">School of Events Africa</span>
+            <span className="font-bold text-foreground tracking-tight whitespace-nowrap text-lg xl:text-xl hidden sm:block">School of Events Africa</span>
           </Link>
 
           <nav className="hidden md:flex flex-1 justify-center items-center gap-3 lg:gap-6 overflow-hidden">
@@ -109,22 +109,16 @@ const MainLayout = ({ children }: { children: React.ReactNode }) => {
                 key={link.to}
                 to={link.to}
                 onClick={(e) => handleNavClick(e, link.to)}
-                className="text-[13px] lg:text-sm font-medium text-white/70 hover:text-white transition-colors relative group py-2 whitespace-nowrap focus:outline-none outline-none"
+                className="text-[13px] lg:text-sm font-medium text-foreground/70 hover:text-foreground transition-colors relative group py-2 whitespace-nowrap focus:outline-none outline-none"
               >
                 {link.label}
-                <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-gradient-to-r from-primary to-accent group-hover:w-full transition-all duration-300"></span>
+                <span className="absolute -bottom-1 left-0 w-0 h-0.5 bg-primary group-hover:w-full transition-all duration-300"></span>
               </Link>
             ))}
-            <Link
-              to="/contact"
-              className="rounded-full bg-primary/10 text-primary border border-primary/20 px-4 py-1.5 text-[12px] lg:text-[13px] font-bold transition-all hover:bg-primary hover:text-primary-foreground hover:-translate-y-0.5 whitespace-nowrap focus:outline-none hidden xl:block"
-            >
-              Book a Clarity Call
-            </Link>
           </nav>
 
           <div className="hidden md:flex shrink-0 items-center gap-2 lg:gap-4">
-            <ThemeToggle className="text-white/70 hover:text-white hover:bg-[#151517]/10 rounded-full" />
+            <ThemeToggle className="text-foreground/70 hover:text-foreground hover:bg-foreground/5 rounded-full" />
             {isAuthenticated ? (
               <>
                 <Link to={user?.role === "admin" || user?.role === "super-admin" ? "/dashboard" : "/my-learning"}>
@@ -141,7 +135,7 @@ const MainLayout = ({ children }: { children: React.ReactNode }) => {
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="gap-1.5 text-white/70 hover:text-white hover:bg-[#151517]/10 rounded-full whitespace-nowrap focus:outline-none"
+                    className="gap-1.5 text-foreground/70 hover:text-foreground hover:bg-foreground/5 rounded-full whitespace-nowrap focus:outline-none"
                   >
                     <User className="h-4 w-4" />
                     {user?.name?.split(' ')[0]}
@@ -151,7 +145,7 @@ const MainLayout = ({ children }: { children: React.ReactNode }) => {
                   variant="outline"
                   size="sm"
                   onClick={handleLogout}
-                  className="gap-1.5 bg-transparent border-white/20 text-white/70 hover:text-white hover:border-white/50 hover:bg-[#151517]/10 rounded-full whitespace-nowrap focus:outline-none hidden lg:flex"
+                  className="gap-1.5 bg-transparent border-foreground/20 text-foreground/70 hover:text-foreground hover:border-foreground/50 hover:bg-foreground/5 rounded-full whitespace-nowrap focus:outline-none hidden lg:flex"
                 >
                   <LogOut className="h-4 w-4" />
                   Logout
@@ -163,11 +157,19 @@ const MainLayout = ({ children }: { children: React.ReactNode }) => {
                   <Button
                     variant="ghost"
                     size="sm"
-                    className="bg-primary hover:bg-primary/90 text-primary-foreground font-bold rounded-full shadow-lg hover:shadow-[0_8px_24px_rgba(244,180,0,0.35)] hover:-translate-y-0.5 transition-all"
+                    className="rounded-full border border-foreground/20 text-foreground hover:bg-foreground/5 font-semibold"
                   >
                     Log In
                   </Button>
                 </Link>
+                <a href={INTAKE_WAITLIST_URL} target="_blank" rel="noopener noreferrer">
+                  <Button
+                    size="sm"
+                    className="rounded-full font-bold whitespace-nowrap"
+                  >
+                    Join Intake 1
+                  </Button>
+                </a>
                 {/* <Link to="/appointment">
                   <Button
                     size="sm"
@@ -182,9 +184,9 @@ const MainLayout = ({ children }: { children: React.ReactNode }) => {
           </div>
 
           <div className="flex items-center gap-1 md:hidden">
-            <ThemeToggle className="text-white/70 hover:text-white hover:bg-[#151517]/10 rounded-lg" />
+            <ThemeToggle className="text-foreground/70 hover:text-foreground hover:bg-foreground/5 rounded-lg" />
             <button
-              className="p-2 text-white/70 hover:text-white hover:bg-[#151517]/10 rounded-lg"
+              className="p-2 text-foreground/70 hover:text-foreground hover:bg-foreground/5 rounded-lg"
               onClick={() => setMobileOpen(!mobileOpen)}
               aria-label="Toggle menu"
             >
@@ -198,12 +200,12 @@ const MainLayout = ({ children }: { children: React.ReactNode }) => {
         </div>
 
         {mobileOpen && (
-          <div className="md:hidden border-t border-white/10 bg-[#0B0B0C] p-4 space-y-3 shadow-lg">
+          <div className="md:hidden border-t border-border bg-background p-4 space-y-3 shadow-lg">
             {navLinks.map((link) => (
               <Link
                 key={link.to}
                 to={link.to}
-                className="block py-3 text-sm font-semibold text-white/80 hover:text-white transition-colors border-b border-white/10 last:border-b-0"
+                className="block py-3 text-sm font-semibold text-foreground/80 hover:text-foreground transition-colors border-b border-border last:border-b-0"
                 onClick={(e) => {
                   setMobileOpen(false);
                   handleNavClick(e, link.to);
@@ -212,21 +214,28 @@ const MainLayout = ({ children }: { children: React.ReactNode }) => {
                 {link.label}
               </Link>
             ))}
-            <Link
-              to="/contact"
+            <a
+              href={INTAKE_WAITLIST_URL} target="_blank" rel="noopener noreferrer"
               onClick={() => setMobileOpen(false)}
               className="block rounded-full bg-primary px-5 py-2.5 text-center text-sm font-bold text-primary-foreground"
             >
+              Join Intake 1
+            </a>
+            <Link
+              to="/contact"
+              onClick={() => setMobileOpen(false)}
+              className="block rounded-full border border-foreground/20 px-5 py-2.5 text-center text-sm font-bold text-foreground"
+            >
               Book a Clarity Call
             </Link>
-            <div className="pt-4 border-t border-white/10 space-y-3">
+            <div className="pt-4 border-t border-border space-y-3">
               {isAuthenticated ? (
                 <>
                   <Link to="/profile" onClick={() => setMobileOpen(false)}>
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="w-full justify-start gap-2 text-white/80 hover:text-white hover:bg-[#151517]/10 rounded-full"
+                      className="w-full justify-start gap-2 text-foreground/80 hover:text-foreground hover:bg-foreground/5 rounded-full"
                     >
                       <User className="h-4 w-4" /> Profile
                     </Button>
@@ -234,7 +243,7 @@ const MainLayout = ({ children }: { children: React.ReactNode }) => {
                   <Button
                     variant="outline"
                     size="sm"
-                    className="w-full gap-2 bg-transparent border-white/20 text-white/80 hover:text-white hover:border-white/50 hover:bg-[#151517]/10 rounded-full"
+                    className="w-full gap-2 bg-transparent border-foreground/20 text-foreground/80 hover:text-foreground hover:border-foreground/50 hover:bg-foreground/5 rounded-full"
                     onClick={() => {
                       handleLogout();
                       setMobileOpen(false);
@@ -249,7 +258,7 @@ const MainLayout = ({ children }: { children: React.ReactNode }) => {
                     <Button
                       variant="ghost"
                       size="sm"
-                      className="w-full text-white/80 hover:text-white hover:bg-[#151517]/10 font-semibold rounded-full"
+                      className="w-full border border-foreground/20 text-foreground hover:bg-foreground/5 font-semibold rounded-full"
                     >
                       Log In
                     </Button>
@@ -295,8 +304,18 @@ const MainLayout = ({ children }: { children: React.ReactNode }) => {
                 </Link>
               </li>
               <li>
+                <Link to="/team#faculties" className="hover:text-yellow-400 transition-colors">
+                  Our Faculty
+                </Link>
+              </li>
+              <li>
                 <Link to="/books/money-on-the-table" onClick={(e) => handleNavClick(e, "/books/money-on-the-table")} className="hover:text-yellow-400 transition-colors">
                   Books
+                </Link>
+              </li>
+              <li>
+                <Link to="/#insights" onClick={(e) => handleNavClick(e, "/#insights")} className="hover:text-yellow-400 transition-colors">
+                  Articles
                 </Link>
               </li>
             </ul>
@@ -307,6 +326,11 @@ const MainLayout = ({ children }: { children: React.ReactNode }) => {
               Institution
             </h4>
             <ul className="space-y-3 text-sm text-gray-300">
+              <li>
+                <Link to="/about" className="hover:text-yellow-400 transition-colors">
+                  About Us
+                </Link>
+              </li>
               <li>
                 <Link to="/team" className="hover:text-yellow-400 transition-colors">
                   Our Team
@@ -397,7 +421,7 @@ const MainLayout = ({ children }: { children: React.ReactNode }) => {
               schoolofeventsafrica@gmail.com
               <span className="block sm:inline mt-2 sm:mt-0">
                 <Phone className="inline h-3.5 w-3.5 sm:ml-4 mr-1.5 -mt-0.5 text-yellow-400" />
-                +234 704 375 7985
+                +234 704 375 7985 · +234 806 319 1533
               </span>
             </p>
           </div>
