@@ -1,4 +1,6 @@
 import { useState, useEffect } from "react";
+import { lessonTotal, moduleContentFor } from "@/lib/moduleContent";
+import { plural } from "@/lib/plural";
 import { Link } from "react-router-dom";
 import { BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -39,7 +41,10 @@ const MyLearning = () => {
     const course = courses.find((c) => c.id === courseId);
     if (!e || !course) return 0;
     if (e.isCompleted) return 100;
-    const total = course.modules.reduce((acc, m) => acc + m.lessons.length, 0);
+    const total = lessonTotal(
+      course.modules.reduce((acc, m) => acc + m.lessons.length, 0),
+      moduleContentFor(course.title, course.programmeModule),
+    );
     return total > 0
       ? Math.round((e.completedLessons.length / total) * 100)
       : 0;
@@ -74,7 +79,7 @@ const MyLearning = () => {
               </p>
               <p className="mt-1 text-lg font-extrabold text-foreground">{p.programme.name}</p>
               <p className="text-sm text-muted-foreground">
-                {p.modules.filter((m) => m.unlocked).length} of {p.modules.length} modules open
+                {p.modules.filter((m) => m.unlocked).length} of {plural(p.modules.length, "module")} open
                 {p.balance > 0 && p.nextDueAt
                   ? ` · next payment ${new Date(p.nextDueAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`
                   : ""}

@@ -56,7 +56,7 @@ const VerifyCertificate = () => {
 
         <form onSubmit={handleSubmit} className="flex gap-2">
           <Input
-            placeholder="e.g. DWS-A1B2C3D4"
+            placeholder="e.g. SOEA-A1B2C3D4"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             className="uppercase"

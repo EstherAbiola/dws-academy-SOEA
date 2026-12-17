@@ -250,8 +250,31 @@ export const MODULE_CONTENT: ModuleContent[] = [
   },
 ];
 
-export function moduleContentFor(title: string): ModuleContent | undefined {
+/** The modules that are still being prepared and show "Coming soon" (Esther, 17 December 2026). */
+export const COMING_SOON_MODULES = [6, 8];
+
+/** The free Eventpreneur class is its own course and is not a programme module. */
+export const isFreeClassTitle = (title: string) => /free class/i.test(title);
+
+/**
+ * The module text for a course: by its programme module number when it has one,
+ * otherwise by its title. The free class never borrows Module 5's text.
+ */
+export function moduleContentFor(
+  title: string,
+  programmeModule?: number | null,
+): ModuleContent | undefined {
+  if (programmeModule) return MODULE_CONTENT.find((m) => m.number === programmeModule);
+  if (isFreeClassTitle(title)) return undefined;
   return MODULE_CONTENT.find((m) => m.match.test(title));
+}
+
+/**
+ * How many lessons a programme course has: the module's full lesson list, or the
+ * lessons uploaded so far if there are more of those.
+ */
+export function lessonTotal(uploaded: number, info?: ModuleContent): number {
+  return Math.max(uploaded, info?.lessons.length ?? 0);
 }
 
 /** Every course is taught by the SOEA faculty, so it is shown under one name. */

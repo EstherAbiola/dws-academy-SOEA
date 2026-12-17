@@ -2,12 +2,19 @@ import { ClipboardList, TrendingUp, Palette, Video, Radio, Mic2 } from "lucide-r
 import { Badge } from "@/components/ui/badge";
 import Reveal from "./Reveal";
 
-const faculties = [
+const faculties: {
+  icon: typeof ClipboardList;
+  title: string;
+  desc: string;
+  available: boolean;
+  lead?: string;
+}[] = [
   {
     icon: ClipboardList,
     title: "Planning & Production",
     desc: "Learn event planning, logistics, operations and execution.",
     available: true,
+    lead: "Adesuwa Olanrewaju-Dada",
   },
   {
     icon: TrendingUp,
@@ -26,6 +33,7 @@ const faculties = [
     title: "Media & Content Creation",
     desc: "Documenting, marketing and storytelling for the modern event brand.",
     available: true,
+    lead: "John Durodola",
   },
   {
     icon: Radio,
@@ -82,6 +90,12 @@ const Faculties = () => {
                 <p className="mt-2 text-[14.5px] text-muted-foreground">
                   {f.desc}
                 </p>
+                {f.lead && (
+                  <p className="mt-4 border-t border-black/10 pt-3 text-[13.5px] dark:border-white/10">
+                    <span className="text-muted-foreground">Faculty lead: </span>
+                    <span className="font-semibold text-[#0B0B0C] dark:text-white">{f.lead}</span>
+                  </p>
+                )}
               </div>
             ))}
           </div>

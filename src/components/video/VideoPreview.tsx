@@ -13,31 +13,21 @@ type VideoPreviewProps = {
   poster?: string;
   autoLoad?: boolean;
   /** Faint text drawn over the playing video (the learner's email), to discourage recording. */
-  watermark?: string;
+  /** Shows the SOEA logo in the corner and turns off download and picture-in-picture. */
+  watermark?: boolean;
 };
 
-const SPOTS = [
-  "left-[6%] top-[8%]",
-  "right-[6%] top-[22%]",
-  "left-[30%] top-[45%]",
-  "right-[10%] bottom-[18%]",
-  "left-[8%] bottom-[10%]",
-];
-
-/** Moves every few seconds so it cannot simply be cropped out of a recording. */
-function Watermark({ text }: { text: string }) {
-  const [spot, setSpot] = useState(0);
-  useEffect(() => {
-    const id = window.setInterval(() => setSpot((s) => (s + 1) % SPOTS.length), 7000);
-    return () => window.clearInterval(id);
-  }, []);
+/**
+ * A faded SOEA logo in the top-right corner of every lesson video, so a recording
+ * always carries the School of Events Africa name (approved 17 December 2026).
+ */
+function Watermark() {
   return (
     <span
       aria-hidden="true"
-      className={`pointer-events-none absolute z-10 select-none whitespace-nowrap text-[11px] font-semibold text-white/35 sm:text-sm ${SPOTS[spot]}`}
-      style={{ textShadow: "0 1px 2px rgba(0,0,0,0.5)" }}
+      className="pointer-events-none absolute right-2 top-2 z-10 select-none rounded-md bg-black/30 px-2 py-1.5 sm:right-3 sm:top-3 sm:px-2.5 sm:py-2"
     >
-      {text}
+      <img src="/soea-watermark.png" alt="" className="w-16 opacity-75 sm:w-24" draggable={false} />
     </span>
   );
 }
@@ -100,7 +90,7 @@ const VideoPreview = forwardRef<HTMLVideoElement, VideoPreviewProps>(
     if (embedUrl) {
       return (
         <div className="relative" onContextMenu={(e) => watermark && e.preventDefault()}>
-        {watermark && <Watermark text={watermark} />}
+        {watermark && <Watermark />}
         <iframe
           ref={iframeRef}
           src={`${embedUrl}?enablejsapi=1&autoplay=1`}
@@ -116,7 +106,7 @@ const VideoPreview = forwardRef<HTMLVideoElement, VideoPreviewProps>(
     return (
       <div className="space-y-2">
         <div className="relative" onContextMenu={(e) => watermark && e.preventDefault()}>
-        {watermark && <Watermark text={watermark} />}
+        {watermark && <Watermark />}
         <video
           ref={ref}
           key={source}

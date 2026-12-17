@@ -1,4 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
+import PaystackFeeNote from "@/components/PaystackFeeNote";
+import { plural } from "@/lib/plural";
+import { MODULE_CONTENT } from "@/lib/moduleContent";
 import { Link, useSearchParams } from "react-router-dom";
 import { CheckCircle2, Lock, PauseCircle, PlayCircle } from "lucide-react";
 import { toast } from "sonner";
@@ -23,7 +26,9 @@ const statusLabel: Record<ProgrammeSummary["status"], string> = {
 function ModuleCard({ module }: { module: ProgrammeModule }) {
   const locked = !module.unlocked;
   const paused = module.paused;
-  const canOpen = module.courseId && module.unlocked && !paused;
+  // A module opens once its course is published; older servers do not send "published".
+  const ready = Boolean(module.courseId) && module.published !== false && !module.comingSoon;
+  const canOpen = ready && module.unlocked && !paused;
   const body = (
     <div
       className={`flex h-full flex-col gap-2 rounded-2xl border p-4 transition-colors ${
@@ -35,13 +40,17 @@ function ModuleCard({ module }: { module: ProgrammeModule }) {
       <span className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
         Module {module.number}
       </span>
-      <span className="font-semibold leading-snug text-foreground">{module.title}</span>
+      <span className="font-semibold leading-snug text-foreground">
+        {module.courseId ? module.title : MODULE_CONTENT[module.number - 1]?.title ?? module.title}
+      </span>
       <span className="mt-auto flex items-center gap-1.5 text-[13px]">
         {module.completed ? (
           <>
             <CheckCircle2 className="h-4 w-4 text-green-700" aria-hidden="true" />
             <span className="text-green-800 dark:text-green-400">Completed</span>
           </>
+        ) : module.comingSoon ? (
+          <>Coming soon</>
         ) : paused ? (
           <>
             <PauseCircle className="h-4 w-4" aria-hidden="true" /> Paused until your payment is in
@@ -51,8 +60,8 @@ function ModuleCard({ module }: { module: ProgrammeModule }) {
             <Lock className="h-4 w-4" aria-hidden="true" /> Unlocks with instalment{" "}
             {module.unlocksWithInstalment}
           </>
-        ) : !module.courseId ? (
-          <>Coming soon</>
+        ) : !ready ? (
+          <>Being prepared</>
         ) : (
           <>
             <PlayCircle className="h-4 w-4 text-amber-700" aria-hidden="true" />
@@ -139,6 +148,7 @@ function ProgrammeCard({ summary, onPay, paying }: {
                   Pay the full balance ({naira(summary.balance)})
                 </Button>
               )}
+              <PaystackFeeNote className="basis-full" />
             </div>
           )}
         </div>
@@ -173,7 +183,7 @@ function ProgrammeCard({ summary, onPay, paying }: {
           <p className="mt-4 text-[13.5px] text-muted-foreground">
             If you're paying monthly by card, Paystack charges each instalment automatically.
             You can also pay it here with a card, bank transfer or USSD. Lessons pause{" "}
-            {summary.pauseAfterDays} days after a missed due date.
+            {plural(summary.pauseAfterDays, "day")} after a missed due date.
           </p>
         )}
       </section>

@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import PaystackFeeNote from "@/components/PaystackFeeNote";
 import { errorMessage } from "@/lib/utils";
 import { useParams, useNavigate } from "react-router-dom";
 import {
@@ -35,7 +36,8 @@ import { useToast } from "@/hooks/use-toast";
 import type { Course } from "@/types";
 import VideoPreview from "@/components/video/VideoPreview";
 import { Link } from "react-router-dom";
-import { moduleContentFor, SOEA_INSTRUCTOR } from "@/lib/moduleContent";
+import { isFreeClassTitle, lessonTotal, moduleContentFor, SOEA_INSTRUCTOR } from "@/lib/moduleContent";
+import { plural } from "@/lib/plural";
 
 const CourseDetail = () => {
   const { id } = useParams<{ id: string }>();
@@ -265,13 +267,17 @@ const CourseDetail = () => {
     );
 
   // The programme module this course is (if any), for text the admin has not filled in yet.
-  const info = moduleContentFor(course.title);
+  const info = moduleContentFor(course.title, course.programmeModule);
   const outcomes = course.whatYouLearn.length > 0 ? course.whatYouLearn : info?.outcomes ?? [];
   const description =
     course.description?.trim() || course.shortDescription?.trim() || info?.description || "";
   const hasLessons = course.modules.some((m) => m.lessons.length > 0);
-  const lessonCount = hasLessons ? totalLessons : info?.lessons.length ?? 0;
-  const isFreeClass = /eventpreneur/i.test(course.title);
+  // The module's full lesson count, even while some lessons are still being uploaded.
+  const lessonCount = lessonTotal(totalLessons, info);
+  // Lessons in the module's plan that are not on the system yet, listed after the uploaded ones.
+  const upcomingLessons = info ? info.lessons.slice(totalLessons) : [];
+  const isFreeClass = isFreeClassTitle(course.title);
+  const isPaidEventpreneur = !isFreeClass && /eventpreneur/i.test(course.title);
 
   return (
     <MainLayout>
@@ -291,7 +297,7 @@ const CourseDetail = () => {
               {lessonCount > 0 && (
                 <span className="flex items-center gap-1.5">
                   <BookOpen className="h-4 w-4" aria-hidden="true" />
-                  {lessonCount} {lessonCount === 1 ? "lesson" : "lessons"}
+                  {plural(lessonCount, "lesson")}
                 </span>
               )}
               <span className="flex items-center gap-1.5">
@@ -301,14 +307,22 @@ const CourseDetail = () => {
               {avgRating > 0 && (
                 <span className="flex items-center gap-1">
                   <Star className="h-4 w-4 fill-primary text-primary" aria-hidden="true" />
-                  {avgRating} ({totalReviews} review{totalReviews !== 1 ? "s" : ""})
+                  {avgRating} ({plural(totalReviews, "review")})
                 </span>
               )}
               <span>Taught by {SOEA_INSTRUCTOR.name}</span>
             </div>
+            {isPaidEventpreneur && !enrolled && (
+              <Link
+                to="/free-class"
+                className="inline-block rounded-full bg-primary px-4 py-1.5 text-sm font-bold text-primary-foreground hover:bg-primary/90"
+              >
+                Try Lesson 1 free
+              </Link>
+            )}
             {isFreeClass && !enrolled && (
               <p className="inline-block rounded-full bg-primary px-4 py-1.5 text-sm font-bold text-primary-foreground">
-                Lesson 1 is free. Start it today.
+                This class is free. Start it today.
               </p>
             )}
           </div>
@@ -322,7 +336,7 @@ const CourseDetail = () => {
                     className="h-2 [&>div]:bg-primary"
                   />
                   <p className="text-sm text-muted-foreground">
-                    {completedLessons}/{totalLessons} lessons completed
+                    {completedLessons} of {plural(lessonCount, "lesson")} completed
                   </p>
                   <Button
                     className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-bold border-0 rounded-full"
@@ -362,6 +376,7 @@ const CourseDetail = () => {
                       ? "Secure Paystack checkout. Lifetime access after payment."
                       : "Full lifetime access"}
                   </p>
+                  {isPaid && <PaystackFeeNote className="text-center" />}
                   {info && (
                     <p className="border-t border-border pt-3 text-center text-[13px] text-muted-foreground">
                       Or get all 11 modules with live virtual classes and mentorship in the{" "}
@@ -410,7 +425,6 @@ const CourseDetail = () => {
                       {i + 1}
                     </span>
                     <span className="flex-1">{title}</span>
-                    <span className="text-xs text-muted-foreground">Coming soon</span>
                   </li>
                 ))}
               </ol>
@@ -428,7 +442,7 @@ const CourseDetail = () => {
                         {course.modules.length > 1 ? `Part ${mod.order}: ` : ""}{mod.title}
                       </h3>
                       <p className="text-xs text-muted-foreground">
-                        {mod.lessons.length} lessons
+                        {plural(mod.lessons.length, "lesson")}
                         {mod.quizId ? " • 1 quiz" : ""}
                       </p>
                     </div>
@@ -473,6 +487,21 @@ const CourseDetail = () => {
                 </Card>
               ))}
             </div>
+            {hasLessons && upcomingLessons.length > 0 && (
+              <ol
+                start={totalLessons + 1}
+                className="mt-3 divide-y divide-border rounded-2xl border border-dashed border-border bg-card/60"
+              >
+                {upcomingLessons.map((title, i) => (
+                  <li key={title} className="flex items-center gap-3 px-4 py-3 text-[15px] text-muted-foreground">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-bold">
+                      {totalLessons + i + 1}
+                    </span>
+                    <span className="flex-1">{title}</span>
+                  </li>
+                ))}
+              </ol>
+            )}
           </section>
 
           {/* Reviews */}
@@ -481,8 +510,7 @@ const CourseDetail = () => {
               Student Reviews
               {avgRating > 0 && (
                 <span className="ml-3 text-base font-normal text-muted-foreground">
-                  ⭐ {avgRating} ({totalReviews} review
-                  {totalReviews !== 1 ? "s" : ""})
+                  ⭐ {avgRating} ({plural(totalReviews, "review")})
                 </span>
               )}
             </h2>
@@ -652,6 +680,7 @@ const CourseDetail = () => {
               ? "Processing..."
               : `Pay ${course.currency} ${courseFee.toLocaleString()}`}
           </Button>
+          <PaystackFeeNote className="text-center" />
         </DialogContent>
       </Dialog>
 
