@@ -465,7 +465,7 @@ const CourseDetail = () => {
                       {mod.quizId && (
                         <div className="flex items-center gap-3 p-2 rounded-md hover:bg-muted/50 text-sm text-accent font-medium">
                           <CheckCircle2 className="h-4 w-4" />
-                          <span>Quiz: 5 questions, 80% to pass</span>
+                          <span>Quiz: 10 questions, 80% to pass</span>
                         </div>
                       )}
                     </div>

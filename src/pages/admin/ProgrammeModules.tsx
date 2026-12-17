@@ -103,8 +103,8 @@ const ProgrammeModules = () => {
       {canEdit && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4 text-sm">
           <span className="text-muted-foreground">
-            Each module has a ready-made five-question quiz (80% to pass). Add them to any module
-            course that does not have a quiz yet. Existing quizzes are never replaced.
+            Each module has a ready-made ten-question quiz (80% to pass). Add them to any module
+            course that does not have a quiz yet. Quizzes your team wrote in the admin are never replaced.
           </span>
           <Button variant="outline" onClick={loadQuizzes} disabled={loadingQuizzes}>
             {loadingQuizzes ? "Adding…" : "Add the module quizzes"}
