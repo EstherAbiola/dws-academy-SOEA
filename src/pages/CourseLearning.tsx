@@ -105,7 +105,9 @@ const CourseLearning = () => {
     allLessons.length > 0 && completedCount === allLessons.length;
   const quizModules = course?.modules.filter((m) => m.quizId) ?? [];
   const hasQuizzes = quizModules.length > 0;
-  const hasNoContent = !loading && course && allLessons.length === 0 && !hasQuizzes;
+  // A course with no lessons yet shows "being prepared", even if a quiz is attached,
+  // so learners are never sent to a quiz before there is anything to learn.
+  const hasNoContent = !loading && course && allLessons.length === 0;
   
   const [isVideoEnded, setIsVideoEnded] = useState(false);
   useEffect(() => {
@@ -452,6 +454,13 @@ const CourseLearning = () => {
                   : false;
                 const isQuizOnlyModule =
                   mod.lessons.length === 0 && !!mod.quizId;
+                // A quiz opens only once its lessons are done. A quiz on its own
+                // (no lessons in its section) opens once every lesson in the course is done.
+                const quizReady = isQuizOnlyModule
+                  ? allLessonsComplete
+                  : mod.lessons.every((l) =>
+                      courseId ? isLessonCompleted(courseId, l.id) : false,
+                    );
                 return (
                   <div key={mod.id}>
                     <div className="flex items-center gap-2 mb-2">
@@ -504,20 +513,14 @@ const CourseLearning = () => {
                       })}
                       {mod.quizId && (
                         <button
-                          disabled={
-                            !unlocked ||
-                            (!isQuizOnlyModule &&
-                              !mod.lessons.every((l) =>
-                                courseId ? isLessonCompleted(courseId, l.id) : false
-                              ))
-                          }
+                          disabled={!unlocked || !quizReady}
                           onClick={() => {
                             if (!unlocked) {
                               toast({ title: "Module Locked", description: "Please complete previous modules first.", variant: "destructive" });
                               return;
                             }
-                            if (!isQuizOnlyModule && !mod.lessons.every((l) => courseId ? isLessonCompleted(courseId, l.id) : false)) {
-                              toast({ title: "Lessons Incomplete", description: "Please complete all lessons in this module before taking the quiz.", variant: "destructive" });
+                            if (!quizReady) {
+                              toast({ title: "Lessons not finished", description: "Please finish the lessons before you take the quiz.", variant: "destructive" });
                               return;
                             }
                             if (mod.quizId) {
@@ -527,13 +530,7 @@ const CourseLearning = () => {
                             }
                           }}
                           className={`w-full text-left flex items-center gap-2 p-2 rounded-md text-xs transition-colors ${
-                            unlocked &&
-                            (isQuizOnlyModule ||
-                              mod.lessons.every((l) =>
-                                courseId
-                                  ? isLessonCompleted(courseId, l.id)
-                                  : false,
-                              ))
+                            unlocked && quizReady
                               ? "hover:bg-muted text-accent font-medium"
                               : "opacity-50 cursor-not-allowed"
                           }`}
@@ -577,7 +574,7 @@ const CourseLearning = () => {
                 </div>
               </div>
             </div>
-          ) : !currentLesson && hasQuizzes ? (
+          ) : !currentLesson && hasQuizzes && allLessonsComplete ? (
             <div className="flex items-center justify-center min-h-full p-8">
               <div className="text-center space-y-6 max-w-md">
                 <div className="h-20 w-20 rounded-full bg-primary flex items-center justify-center mx-auto">
