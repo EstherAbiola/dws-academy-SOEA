@@ -171,6 +171,16 @@ const ProgrammeLearners = () => {
     }
   };
 
+  const resendWelcome = async (l: AdminLearner) => {
+    const toastId = toast.loading(`Sending the welcome email to ${l.user?.email}…`);
+    try {
+      const res = await programmesApi.adminResendWelcome(l.id);
+      toast.success(res.message, { id: toastId });
+    } catch (err) {
+      toast.error(errorMessage(err, "Couldn't send the welcome email"), { id: toastId });
+    }
+  };
+
   const [testing, setTesting] = useState(false);
   const sendTests = async () => {
     setTesting(true);
@@ -352,6 +362,7 @@ const ProgrammeLearners = () => {
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
                               <DropdownMenuItem onClick={() => startEdit(l)}>Edit details or programme</DropdownMenuItem>
+                              <DropdownMenuItem onClick={() => resendWelcome(l)}>Resend welcome email</DropdownMenuItem>
                               {l.status !== "paid" && (
                                 <DropdownMenuItem onClick={() => setPayFor(l)}>Record a payment</DropdownMenuItem>
                               )}

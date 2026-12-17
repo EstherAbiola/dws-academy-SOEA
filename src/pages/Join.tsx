@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import PaystackFeeNote from "@/components/PaystackFeeNote";
 import { Link } from "react-router-dom";
 import { Check } from "lucide-react";
 import MainLayout from "@/components/layouts/MainLayout";
@@ -106,6 +107,34 @@ const Join = () => {
             All live classes are virtual, so you can join from anywhere. Spaces are strictly limited.
           </p>
 
+          <section className="mt-10 rounded-3xl bg-[#0B0B0C] p-8 text-white md:p-10">
+            <h2 className="text-2xl font-extrabold md:text-3xl">
+              Learn online. <span className="text-primary">Practise on the ground.</span>
+            </h2>
+            <p className="mt-3 text-[16px] text-white/75">
+              Beyond your online classes, the Hybrid Programme includes:
+            </p>
+            <ul className="mt-5 grid gap-4 md:grid-cols-2">
+              <li className="rounded-2xl bg-white/5 p-5">
+                <span className="block font-extrabold text-primary">On-ground practicals</span>
+                <span className="mt-1 block text-[15.5px] text-white/80">
+                  In-person sessions where you learn, interact and practise with your facilitator and
+                  classmates.
+                </span>
+              </li>
+              <li className="rounded-2xl bg-white/5 p-5">
+                <span className="block font-extrabold text-primary">Real-world projects</span>
+                <span className="mt-1 block text-[15.5px] text-white/80">
+                  Work on real events and gain hands-on industry experience in planning, styling,
+                  coordination and client and vendor management.
+                </span>
+              </li>
+            </ul>
+            <p className="mt-5 text-[16px] font-semibold">
+              You do not just learn the theory. You see it, do it and build a portfolio while you learn.
+            </p>
+          </section>
+
           <div className="mt-10 grid gap-6 md:grid-cols-2">
             {plans.map((plan) => (
               <div key={plan.slug} className="flex flex-col rounded-3xl border border-border bg-card p-8 md:p-10">
@@ -153,6 +182,7 @@ const Join = () => {
                   >
                     Pay monthly · {plan.instalmentCount} × {naira(plan.instalmentAmount)}
                   </a>
+                  <PaystackFeeNote className="text-center" />
                 </div>
               </div>
             ))}

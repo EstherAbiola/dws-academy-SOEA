@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { plural } from "@/lib/plural";
 import { useParams, useNavigate } from "react-router-dom";
 import {
   superAdminApi,
@@ -178,8 +179,8 @@ const InstructorDetail = () => {
                           <Badge variant="outline">{course.difficulty}</Badge>
                         </div>
                         <div className="flex items-center gap-4 mt-1 text-xs text-muted-foreground">
-                          <span>{course.totalLessons} lessons</span>
-                          <span>{course.totalEnrolled} students</span>
+                          <span>{plural(course.totalLessons, "lesson")}</span>
+                          <span>{plural(course.totalEnrolled, "student")}</span>
                           <span>{course.totalCompleted} completed</span>
                           <span>{course.completionRate}% completion rate</span>
                         </div>

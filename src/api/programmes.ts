@@ -21,6 +21,10 @@ export interface ProgrammeModule {
   courseId: string | null;
   title: string;
   thumbnail: string;
+  /** Whether the course is published, so learners can open it. */
+  published?: boolean;
+  /** Modules 6 and 8 for now: shown as "Coming soon". */
+  comingSoon?: boolean;
   unlocked: boolean;
   unlocksWithInstalment: number | null;
   enrolled: boolean;
@@ -161,6 +165,9 @@ export const programmesApi = {
     body: { programmeSlug?: string; intake?: string; phone?: string; name?: string; amountPaid?: number },
   ): Promise<{ message: string }> =>
     api.patch(`/api/programmes/admin/learners/${id}`, body).then((r) => r.data),
+
+  adminResendWelcome: (id: string): Promise<{ message: string }> =>
+    api.post(`/api/programmes/admin/learners/${id}/resend-welcome`).then((r) => r.data),
 
   adminSetAccess: (
     id: string,

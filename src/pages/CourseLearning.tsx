@@ -24,7 +24,6 @@ import { useEnrollmentStore } from "@/stores/enrollmentStore";
 import { useToast } from "@/hooks/use-toast";
 import type { Course } from "@/types";
 import VideoPreview from "@/components/video/VideoPreview";
-import { useAuthStore } from "@/stores/authStore";
 
 const CourseLearning = () => {
   const { courseId } = useParams<{ courseId: string }>();
@@ -35,7 +34,6 @@ const CourseLearning = () => {
   const [voiceEnabled, setVoiceEnabled] = useState(true);
   const videoRef = useRef<HTMLVideoElement>(null);
   const navigate = useNavigate();
-  const learnerEmail = useAuthStore((st) => st.user?.email) ?? "";
   const { toast } = useToast();
 
   const {
@@ -612,7 +610,7 @@ const CourseLearning = () => {
                     poster={course?.thumbnail}
                     className="w-full aspect-video rounded-xl bg-black"
                     controlsList="nodownload noplaybackrate noremoteplayback"
-                    watermark={learnerEmail}
+                    watermark
                     onEnded={() => setIsVideoEnded(true)}
                   />
                 )

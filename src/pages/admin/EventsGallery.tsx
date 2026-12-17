@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { plural } from "@/lib/plural";
 import { errorMessage } from "@/lib/utils";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import imageCompression from "browser-image-compression";
@@ -147,7 +148,7 @@ export default function EventsGallery() {
 
       // 3. Save to DB
       await saveImagesMut.mutateAsync({ eventId: targetEventId, images: uploadedImages, categoryId });
-      toast({ title: `${uploadedImages.length} images uploaded successfully` });
+      toast({ title: `${plural(uploadedImages.length, "image")} uploaded successfully` });
     } catch (err: unknown) {
       toast({ title: "Failed to upload images", description: errorMessage(err), variant: "destructive" });
     } finally {

@@ -26,6 +26,7 @@ export interface Course {
   reviews: Review[];
   isFeatured?: boolean;
   pricingType?: "free" | "paid";
+  programmeModule?: number | null;
   price?: number;
   currency?: string;
   hasAccess?: boolean;

@@ -103,6 +103,7 @@ const mapBackendCourse = (c: BackendJson): Course => {
     reviews: [],
     isFeatured: c.status === "published",
     pricingType: c.pricingType === "paid" ? "paid" : "free",
+    programmeModule: c.programmeModule ? num(c.programmeModule) : null,
     price: num(c.price),
     currency: str(c.currency, "NGN"),
     hasAccess: Boolean(c.hasAccess),

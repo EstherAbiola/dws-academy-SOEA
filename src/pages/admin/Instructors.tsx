@@ -1,4 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
+import { plural } from "@/lib/plural";
 import { Link } from "react-router-dom";
 import { superAdminApi, type InstructorSummary } from "@/api/superadmin";
 import { Card, CardContent } from "@/components/ui/card";
@@ -259,7 +260,7 @@ const Instructors = () => {
                     </TableCell>
                     <TableCell>
                       <Badge variant="secondary">
-                        {instructor.totalCourses} courses
+                        {plural(instructor.totalCourses, "course")}
                       </Badge>
                     </TableCell>
                     <TableCell>
