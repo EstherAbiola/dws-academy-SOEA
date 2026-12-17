@@ -203,9 +203,9 @@ function ProgrammeCard({ summary, onPay, paying }: {
             </a>
           </div>
           <div className="rounded-3xl border border-border bg-card p-6">
-            <h3 className="text-lg font-extrabold text-foreground">Live classes and mentorship</h3>
+            <h3 className="text-lg font-extrabold text-foreground">Live virtual classes and mentorship</h3>
             <p className="mt-2 text-[14.5px] text-muted-foreground">
-              Your timetable, mentorship bookings and town halls will appear here once they're scheduled.
+              All live classes are virtual. Your timetable, mentorship bookings and Town Halls will appear here once they are scheduled.
             </p>
           </div>
         </aside>

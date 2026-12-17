@@ -25,11 +25,11 @@ const faqData = [
       },
       {
         q: "Where is School of Events Africa located?",
-        a: "We're based in Lagos, Nigeria. Online courses can be taken from anywhere, and the Hybrid Programme adds live classes and practical sessions.",
+        a: "We're based in Lagos, Nigeria. Online courses can be taken from anywhere, and the Hybrid Programme adds live virtual classes and practical sessions.",
       },
       {
         q: "Are the programmes online or physical?",
-        a: "Both. Single courses are online and self-paced. The Hybrid Programme combines all the online courses with live classes, practical sessions, mentorship and Town Hall sessions.",
+        a: "Everything is online. Single courses are self-paced, and all live classes in the Hybrid Programme are virtual, so you can join from anywhere. The Hybrid Programme combines all the online courses with live virtual classes, practical sessions, mentorship and Town Hall sessions.",
       },
     ],
   },
@@ -38,11 +38,11 @@ const faqData = [
     faqs: [
       {
         q: "What is the Hybrid Programme?",
-        a: "Our 2027 Hybrid Professional Programme takes you from beginner to advanced across all 11 modules, with live classes, practical sessions, mentorship and Town Halls. Learn the business, master the practice and build your career.",
+        a: "Our 2027 Hybrid Professional Programme takes you from beginner to advanced across all 11 modules, with live virtual classes, practical sessions, mentorship and Town Halls. Learn the business, master the practice and build your career.",
       },
       {
         q: "What are the Hybrid Programme options?",
-        a: "The 3-Month Hybrid Programme is ₦350,000 and includes all online and specialist courses, learning resources, live classes and practical sessions, 3 months of mentorship, 1 live Town Hall and official SOEA certification. The 12-Month Hybrid Programme is ₦500,000 and adds a full year of mentorship, 4 live Town Halls and extended access to the SOEA professional learning experience.",
+        a: "The 3-Month Hybrid Programme is ₦350,000 and includes all online and specialist courses, learning resources, live virtual classes and practical sessions, 3 months of mentorship, 1 live Town Hall and official SOEA certification. The 12-Month Hybrid Programme is ₦500,000 and adds a full year of mentorship, 4 live Town Halls and extended access to the SOEA professional learning experience.",
       },
       {
         q: "Is there a bonus for the 12-Month Programme?",

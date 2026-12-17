@@ -364,7 +364,7 @@ const CourseDetail = () => {
                   </p>
                   {info && (
                     <p className="border-t border-border pt-3 text-center text-[13px] text-muted-foreground">
-                      Or get all 11 modules with live classes and mentorship in the{" "}
+                      Or get all 11 modules with live virtual classes and mentorship in the{" "}
                       <Link to="/join" className="font-bold text-foreground underline">
                         Hybrid Programme
                       </Link>
@@ -605,7 +605,7 @@ const CourseDetail = () => {
               <p className="text-xs font-extrabold uppercase tracking-wide text-primary">Hybrid Programme</p>
               <h3 className="mt-2 text-lg font-extrabold">This module is part of the 2027 Hybrid Programme</h3>
               <p className="mt-2 text-[14.5px] text-zinc-300">
-                Get all 11 modules, live classes and practical sessions, mentorship, Town Halls and
+                Get all 11 modules, live virtual classes and practical sessions, mentorship, Town Halls and
                 official SOEA certification. From ₦350,000, payable monthly.
               </p>
               <Link

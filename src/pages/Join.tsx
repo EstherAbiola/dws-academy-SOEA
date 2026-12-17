@@ -33,7 +33,7 @@ const PERKS: Record<string, string[]> = {
   "hybrid-3-month": [
     "Access to all online and specialist courses",
     "Learning resources and materials",
-    "Live classes and practical sessions",
+    "Live virtual classes and practical sessions",
     "3 months of mentorship",
     "1 live Town Hall session",
     "Official SOEA certification",
@@ -41,7 +41,7 @@ const PERKS: Record<string, string[]> = {
   "professional-year": [
     "Access to all online and specialist courses",
     "Learning resources and materials",
-    "Live classes and practical sessions",
+    "Live virtual classes and practical sessions",
     "A full year of mentorship",
     "4 live Town Hall sessions",
     "Official SOEA certification",
@@ -103,7 +103,7 @@ const Join = () => {
             ))}
           </dl>
           <p className="mt-3 text-sm font-semibold text-amber-800 dark:text-primary">
-            Spaces for the hybrid programme are strictly limited.
+            All live classes are virtual, so you can join from anywhere. Spaces are strictly limited.
           </p>
 
           <div className="mt-10 grid gap-6 md:grid-cols-2">

@@ -56,7 +56,7 @@ const LearningPaths = () => {
               </p>
               <ul className="mt-6 flex-1 list-disc space-y-2 pl-5 text-[15.5px] text-foreground/85">
                 <li>3-month programme or the 12-month Professional Year</li>
-                <li>Live classes, real projects and a year of mentorship</li>
+                <li>Live virtual classes, real projects and mentorship</li>
                 <li className="font-bold text-foreground">₦350,000 for 3 months · ₦500,000 for 12 months</li>
               </ul>
               <Link to="/join" className="mt-8">

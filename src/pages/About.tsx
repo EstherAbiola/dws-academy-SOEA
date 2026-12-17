@@ -149,7 +149,7 @@ export default function About() {
                   ₦350,000 for 3 months · ₦500,000 for 12 months
                 </p>
                 <p className="mt-2 leading-relaxed text-muted-foreground">
-                  Live classes, real projects and a year of mentorship. Intake 1
+                  Live virtual classes, real projects and mentorship. Intake 1
                   starts 19 January.
                 </p>
                 <Link

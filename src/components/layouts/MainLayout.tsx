@@ -425,22 +425,6 @@ const MainLayout = ({ children }: { children: React.ReactNode }) => {
             </p>
           </div>
           
-          <div className="flex items-center justify-center md:justify-start gap-1.5 text-[11px] text-gray-500">
-            <span>Built by</span>
-            <a 
-              href="https://ternkonnect.com" 
-              target="_blank" 
-              rel="noopener noreferrer" 
-              className="group flex items-center transition-colors"
-            >
-              <div className="flex items-center gap-1 text-[#7B5EE3] group-hover:text-[#674ac7] transition-colors">
-                <BookOpen className="h-[14px] w-[14px]" strokeWidth={2.5} />
-                <span className="font-extrabold text-[11.5px] tracking-wide mt-[1px]" style={{ fontFamily: 'system-ui, -apple-system, sans-serif' }}>
-                  TERNKONNECT
-                </span>
-              </div>
-            </a>
-          </div>
         </div>
       </footer>
       {/* Floating Support Button */}
