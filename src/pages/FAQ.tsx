@@ -25,17 +25,37 @@ const faqData = [
       },
       {
         q: "Where is School of Events Africa located?",
-        a: "School of Events Africa provides online learning opportunities, allowing students to access programmes and learning resources from wherever they are.",
+        a: "We're based in Lagos, Nigeria. Online courses can be taken from anywhere, and the Hybrid Programme adds live virtual classes and practical sessions.",
       },
       {
         q: "Are the programmes online or physical?",
-        a: "Programmes available through the platform are delivered online unless otherwise stated.",
+        a: "Everything is online. Single courses are self-paced, and all live classes in the Hybrid Programme are virtual, so you can join from anywhere. The Hybrid Programme combines all the online courses with live virtual classes, practical sessions, mentorship and Town Hall sessions.",
       },
     ],
   },
   {
     category: "2. Courses & Programmes",
     faqs: [
+      {
+        q: "What is the Hybrid Programme?",
+        a: "Our 2027 Hybrid Professional Programme takes you from beginner to advanced across all 11 modules, with live virtual classes, practical sessions, mentorship and Town Halls. Learn the business, master the practice and build your career.",
+      },
+      {
+        q: "What are the Hybrid Programme options?",
+        a: "The 3-Month Hybrid Programme is ₦350,000 and includes all online and specialist courses, learning resources, live virtual classes and practical sessions, 3 months of mentorship, 1 live Town Hall and official SOEA certification. The 12-Month Hybrid Programme is ₦500,000 and adds a full year of mentorship, 4 live Town Halls and extended access to the SOEA professional learning experience.",
+      },
+      {
+        q: "Is there a bonus for the 12-Month Programme?",
+        a: "Yes. Waitlist members who enrol in the 12-Month Programme get a free copy of Money on the Table: Stop Waiting. Start Winning. by Adesuwa Olanrewaju-Dada, at no extra cost.",
+      },
+      {
+        q: "When does Intake 1 start?",
+        a: "Registration closes on 12 January 2027 at 12 noon. Classes begin on 19 January 2027, and graduation is on 13 November 2027. Spaces are strictly limited.",
+      },
+      {
+        q: "How do I enrol in the Hybrid Programme?",
+        a: "Go to the Join page, choose your programme and pay in full or monthly on Paystack. Use the email you'll sign in with. If you don't have an account yet, we'll make one and email you how to set your password.",
+      },
       {
         q: "What courses are available?",
         a: "You can view all available courses and programmes in the Courses/Programmes section of the website.",
@@ -92,7 +112,19 @@ const faqData = [
     faqs: [
       {
         q: "How do I pay for a course?",
-        a: "Payments can be made through the available payment options on the platform, including Paystack.",
+        a: "All payments go through Paystack on the website. You can pay by card, bank transfer or USSD.",
+      },
+      {
+        q: "Can I pay for the Hybrid Programme in instalments?",
+        a: "Yes. The 3-Month Programme can be paid in 2 monthly instalments of ₦175,000, and the 12-Month Programme in 3 monthly instalments of ₦166,667. Paystack charges your card once a month until it's paid off. You can also clear the balance early from My Programme.",
+      },
+      {
+        q: "What unlocks with each instalment?",
+        a: "Each payment opens the next set of modules. On the 12-Month Programme, the first instalment opens Modules 1–3, the second Modules 4–7 and the third Modules 8–11. On the 3-Month Programme, the first opens Modules 1–5 and the second Modules 6–11. Paying in full opens everything at once.",
+      },
+      {
+        q: "What happens if I miss an instalment?",
+        a: "We'll remind you before each payment is due. If a payment is still unpaid 3 days after its due date, your lessons pause until it's paid. Modules you've finished stay open, your progress is always saved, and everything comes back as soon as the payment is in.",
       },
       {
         q: "What happens after I make payment?",
@@ -208,7 +240,7 @@ const faqData = [
     faqs: [
       {
         q: "How will I know when I enrol successfully?",
-        a: "You will receive an enrolment confirmation through the available notification channels.",
+        a: "We email you as soon as you're enrolled, and again with a receipt for every payment.",
       },
       {
         q: "Will I receive notifications when new course modules are added?",
@@ -220,7 +252,7 @@ const faqData = [
       },
       {
         q: "Will I receive reminders if I stop taking a course?",
-        a: "Yes. The platform can send configurable reminders to students with incomplete or inactive courses.",
+        a: "Yes. If you haven't logged in for a few days, we'll send you a friendly nudge to pick up where you left off.",
       },
       {
         q: "How will I know about upcoming webinars?",

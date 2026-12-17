@@ -541,9 +541,9 @@ const Profile = () => {
           </div>
         )}
 
-        <div className="grid md:grid-cols-2 gap-8">
+        <div className="grid gap-8 md:grid-cols-2">
           {/* Enrolled Courses */}
-          <div>
+          <div className="min-w-0">
             <h2 className="text-xl font-bold mb-4">My Courses</h2>
             {loadingCourses ? (
               <div className="space-y-3">
@@ -638,7 +638,7 @@ const Profile = () => {
           </div>
 
           {/* Achievements */}
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center justify-between mb-4">
               <h2 className="text-xl font-bold">Achievements</h2>
               <Badge variant="outline" className="text-xs">

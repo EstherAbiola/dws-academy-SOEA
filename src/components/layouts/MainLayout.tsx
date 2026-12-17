@@ -87,7 +87,7 @@ const MainLayout = ({ children }: { children: React.ReactNode }) => {
           <span className="hidden md:inline opacity-50" aria-hidden="true">·</span>
           <span className="hidden md:inline">Early-bird ends 12 January</span>
           <Link
-            to="/courses"
+            to="/free-class"
             className="rounded-full bg-white px-3.5 py-1 text-xs font-bold text-[#141414] transition-transform hover:-translate-y-0.5"
           >
             Take the free class →
@@ -425,31 +425,15 @@ const MainLayout = ({ children }: { children: React.ReactNode }) => {
             </p>
           </div>
           
-          <div className="flex items-center justify-center md:justify-start gap-1.5 text-[11px] text-gray-500">
-            <span>Built by</span>
-            <a 
-              href="https://ternkonnect.com" 
-              target="_blank" 
-              rel="noopener noreferrer" 
-              className="group flex items-center transition-colors"
-            >
-              <div className="flex items-center gap-1 text-[#7B5EE3] group-hover:text-[#674ac7] transition-colors">
-                <BookOpen className="h-[14px] w-[14px]" strokeWidth={2.5} />
-                <span className="font-extrabold text-[11.5px] tracking-wide mt-[1px]" style={{ fontFamily: 'system-ui, -apple-system, sans-serif' }}>
-                  TERNKONNECT
-                </span>
-              </div>
-            </a>
-          </div>
         </div>
       </footer>
       {/* Floating Support Button */}
       <a
         href="mailto:schoolofeventsafrica@gmail.com"
-        className="fixed bottom-6 right-6 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-yellow-400 text-black shadow-lg shadow-black/20 transition-transform hover:-translate-y-1 hover:bg-yellow-500 hover:shadow-xl group"
+        className="group fixed bottom-4 right-4 z-40 flex h-11 w-11 items-center justify-center rounded-full bg-yellow-400 text-black shadow-lg shadow-black/20 transition-transform hover:-translate-y-1 hover:bg-yellow-500 hover:shadow-xl md:bottom-6 md:right-6 md:h-14 md:w-14"
         aria-label="Contact Support"
       >
-        <MessageCircle className="h-6 w-6" />
+        <MessageCircle className="h-5 w-5 md:h-6 md:w-6" />
         <span className="absolute right-full mr-4 whitespace-nowrap rounded-lg bg-black px-3 py-1.5 text-sm font-semibold text-white opacity-0 shadow-lg transition-opacity group-hover:opacity-100 pointer-events-none">
           Contact Support
         </span>

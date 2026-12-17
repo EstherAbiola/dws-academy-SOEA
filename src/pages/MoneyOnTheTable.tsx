@@ -38,11 +38,11 @@ const MoneyOnTheTable = () => {
         <section className="px-6 pb-16 pt-20 md:pt-28">
           <div className="mx-auto grid max-w-[980px] grid-cols-1 items-center gap-14 md:grid-cols-2">
             <div className="order-2 text-center md:order-1 md:text-left">
-              <span className="text-[11.5px] font-bold uppercase tracking-[0.2em] text-orange-600">
+              <span className="text-[11.5px] font-bold uppercase tracking-[0.2em] text-amber-700">
                 A Book by Adesuwa Olanrewaju-Dada
               </span>
               <h1 className="mt-4 text-[clamp(34px,5.5vw,58px)] font-extrabold uppercase leading-[1.02] text-foreground">
-                Money <span className="text-orange-600">on the</span> Table
+                Money <span className="text-amber-700">on the</span> Table
               </h1>
               <p className="mt-5 text-lg italic leading-relaxed text-[#3c3c3e] dark:text-gray-300">
                 A conversation, a mug, and a question I could not ignore.
@@ -51,7 +51,7 @@ const MoneyOnTheTable = () => {
                 <Link to="/books/money-on-the-table/preorder">
                   <Button
                     size="lg"
-                    className="h-14 rounded-full bg-orange-600 px-8 text-base font-bold text-white hover:bg-orange-700"
+                    className="h-14 rounded-full bg-primary px-8 text-base font-bold text-primary-foreground hover:bg-yellow-500"
                   >
                     Preorder Your Copy
                     <ArrowRight className="ml-2 h-5 w-5" />
@@ -97,7 +97,7 @@ const MoneyOnTheTable = () => {
               <Link to="/books/money-on-the-table/preorder">
                 <Button
                   size="lg"
-                  className="h-14 rounded-full bg-orange-600 px-10 text-base font-bold text-white hover:bg-orange-700"
+                  className="h-14 rounded-full bg-primary px-10 text-base font-bold text-primary-foreground hover:bg-yellow-500"
                 >
                   Preorder Your Copy
                   <ArrowRight className="ml-2 h-5 w-5" />

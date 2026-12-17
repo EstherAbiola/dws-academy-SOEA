@@ -59,7 +59,7 @@ const BookPreorder = () => {
         <div className="mx-auto max-w-[520px]">
           <Link
             to="/books/money-on-the-table"
-            className="inline-flex items-center gap-2 text-sm font-semibold text-orange-600 hover:underline"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-amber-700 hover:underline"
           >
             <ArrowLeft className="h-4 w-4" /> Back to the book
           </Link>
@@ -84,7 +84,7 @@ const BookPreorder = () => {
                 value={form.fullName}
                 onChange={handleChange}
                 required
-                className="h-12 border-black/10 focus-visible:ring-orange-500"
+                className="h-12 border-black/10 focus-visible:ring-yellow-400"
               />
             </div>
 
@@ -100,7 +100,7 @@ const BookPreorder = () => {
                 value={form.email}
                 onChange={handleChange}
                 required
-                className="h-12 border-black/10 focus-visible:ring-orange-500"
+                className="h-12 border-black/10 focus-visible:ring-yellow-400"
               />
             </div>
 
@@ -115,7 +115,7 @@ const BookPreorder = () => {
                 value={form.whatsapp}
                 onChange={handleChange}
                 required
-                className="h-12 border-black/10 focus-visible:ring-orange-500"
+                className="h-12 border-black/10 focus-visible:ring-yellow-400"
               />
             </div>
 
@@ -131,7 +131,7 @@ const BookPreorder = () => {
                 value={form.quantity}
                 onChange={handleChange}
                 required
-                className="h-12 border-black/10 focus-visible:ring-orange-500"
+                className="h-12 border-black/10 focus-visible:ring-yellow-400"
               />
             </div>
 
@@ -145,11 +145,11 @@ const BookPreorder = () => {
                 placeholder="Address or delivery notes, if you'd like to share them now"
                 value={form.deliveryDetails}
                 onChange={handleChange}
-                className="min-h-[90px] border-black/10 focus-visible:ring-orange-500"
+                className="min-h-[90px] border-black/10 focus-visible:ring-yellow-400"
               />
             </div>
 
-            <div className="flex items-center justify-between rounded-xl bg-orange-50 px-4 py-3 text-sm font-semibold text-[#0B0B0C]">
+            <div className="flex items-center justify-between rounded-xl bg-amber-50 px-4 py-3 text-sm font-semibold text-[#0B0B0C]">
               <span>Total</span>
               <span>₦{total.toLocaleString()}</span>
             </div>
@@ -157,7 +157,7 @@ const BookPreorder = () => {
             <Button
               type="submit"
               disabled={isSubmitting}
-              className="h-14 w-full rounded-full bg-orange-600 text-base font-bold text-white hover:bg-orange-700"
+              className="h-14 w-full rounded-full bg-primary text-base font-bold text-primary-foreground hover:bg-yellow-500"
             >
               {isSubmitting ? (
                 <span className="flex items-center justify-center gap-2">

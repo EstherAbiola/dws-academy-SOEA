@@ -87,6 +87,15 @@ export interface DashboardStats {
   totalPayments: number;
   totalRevenue: number;
   completionRate: number;
+  recentActivity?: { activity: string; user: string; date: string }[];
+  programme?: {
+    learners: number;
+    paidInFull: number;
+    paused: number;
+    dueThisWeek: number;
+    collected: number;
+    collectedThisMonth: number;
+  } | null;
 }
 
 export interface AuthResponse {

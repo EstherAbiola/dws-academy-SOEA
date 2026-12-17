@@ -138,6 +138,39 @@ const ProgrammeLearners = () => {
     }
   };
 
+  const [editing, setEditing] = useState<AdminLearner | null>(null);
+  const [edit, setEdit] = useState({ name: "", phone: "", programmeSlug: "", intake: "", amountPaid: "" });
+  const startEdit = (l: AdminLearner) => {
+    setEditing(l);
+    setEdit({
+      name: l.user?.name ?? "",
+      phone: l.phone ?? "",
+      programmeSlug: l.programme?.slug ?? "",
+      intake: l.intake ?? "",
+      amountPaid: String(l.amountPaid ?? ""),
+    });
+  };
+  const saveEdit = async () => {
+    if (!editing) return;
+    setSaving(true);
+    try {
+      const res = await programmesApi.adminEdit(editing.id, {
+        name: edit.name.trim(),
+        phone: edit.phone.trim(),
+        programmeSlug: edit.programmeSlug,
+        intake: edit.intake,
+        amountPaid: Number(edit.amountPaid.replace(/[^\d.]/g, "")),
+      });
+      toast.success(res.message);
+      setEditing(null);
+      load();
+    } catch (err) {
+      toast.error(errorMessage(err, "Couldn't save the changes"));
+    } finally {
+      setSaving(false);
+    }
+  };
+
   const [testing, setTesting] = useState(false);
   const sendTests = async () => {
     setTesting(true);
@@ -318,6 +351,7 @@ const ProgrammeLearners = () => {
                               </Button>
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end">
+                              <DropdownMenuItem onClick={() => startEdit(l)}>Edit details or programme</DropdownMenuItem>
                               {l.status !== "paid" && (
                                 <DropdownMenuItem onClick={() => setPayFor(l)}>Record a payment</DropdownMenuItem>
                               )}
@@ -475,6 +509,70 @@ const ProgrammeLearners = () => {
               disabled={saving || !form.name || !form.email || !form.amountPaid}
             >
               {saving ? "Adding…" : "Add learner"}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={Boolean(editing)} onOpenChange={(open) => !open && setEditing(null)}>
+        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle>Edit {editing?.user?.name}</DialogTitle>
+            <DialogDescription>
+              Fix a wrong programme, intake, phone or name, or correct the total they&apos;ve paid. Their
+              modules are matched to the new details straight away. {editing?.user?.email}
+            </DialogDescription>
+          </DialogHeader>
+          <div className="grid gap-4">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-1.5">
+                <Label htmlFor="ed-name">Full name</Label>
+                <Input id="ed-name" value={edit.name} onChange={(e) => setEdit((f) => ({ ...f, name: e.target.value }))} />
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor="ed-phone">Phone (WhatsApp)</Label>
+                <Input id="ed-phone" type="tel" value={edit.phone} onChange={(e) => setEdit((f) => ({ ...f, phone: e.target.value }))} />
+              </div>
+            </div>
+            <div className="grid gap-1.5">
+              <Label htmlFor="ed-plan">Programme</Label>
+              <Select value={edit.programmeSlug} onValueChange={(v) => setEdit((f) => ({ ...f, programmeSlug: v }))}>
+                <SelectTrigger id="ed-plan">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {(data?.programmes ?? []).map((p) => (
+                    <SelectItem key={p.slug} value={p.slug}>
+                      {p.name} · {naira(p.price)}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid gap-1.5">
+                <Label htmlFor="ed-intake">Intake</Label>
+                <Select value={edit.intake} onValueChange={(v) => setEdit((f) => ({ ...f, intake: v }))}>
+                  <SelectTrigger id="ed-intake">
+                    <SelectValue placeholder="Choose an intake" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {(data?.intakes ?? []).map((i) => (
+                      <SelectItem key={i.label} value={i.label}>{i.label}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="grid gap-1.5">
+                <Label htmlFor="ed-paid">Total paid so far (₦)</Label>
+                <Input id="ed-paid" inputMode="numeric" value={edit.amountPaid} onChange={(e) => setEdit((f) => ({ ...f, amountPaid: e.target.value }))} />
+              </div>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditing(null)}>Cancel</Button>
+            <Button className="font-bold" onClick={saveEdit} disabled={saving || !edit.name}>
+              {saving ? "Saving…" : "Save changes"}
             </Button>
           </DialogFooter>
         </DialogContent>

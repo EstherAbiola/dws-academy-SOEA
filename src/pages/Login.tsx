@@ -156,7 +156,7 @@ const Login = () => {
             <div className="text-right">
               <Link
                 to="/forgot-password"
-                className="text-sm text-primary hover:text-primary/80"
+                className="text-sm font-semibold text-amber-700 hover:text-amber-800 dark:text-primary"
               >
                 Forgot password?
               </Link>
@@ -173,11 +173,18 @@ const Login = () => {
             Don't have an account?{" "}
             <Link
               to="/signup"
-              className="text-primary font-medium hover:text-primary/80"
+              className="font-semibold text-amber-700 hover:text-amber-800 dark:text-primary"
             >
               Sign Up
             </Link>
           </p>
+          <div className="mt-4 rounded-xl bg-amber-50 px-4 py-3 text-center text-sm text-amber-950 dark:bg-amber-950/30 dark:text-amber-100">
+            Paid for a programme already?{" "}
+            <Link to="/forgot-password" className="font-bold underline">
+              Set your password
+            </Link>{" "}
+            with the email you paid with.
+          </div>
         </CardContent>
       </Card>
     </div>

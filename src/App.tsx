@@ -43,14 +43,13 @@ const Profile = lazy(() => import("./pages/Profile"));
 const PaymentSuccess = lazy(() => import("./pages/PaymentSuccess"));
 const PaymentFailed = lazy(() => import("./pages/PaymentFailed"));
 const About = lazy(() => import("./pages/About"));
-const Services = lazy(() => import("./pages/Services"));
 const Contact = lazy(() => import("./pages/Contact"));
 const MoneyOnTheTable = lazy(() => import("./pages/MoneyOnTheTable"));
 const BookPreorder = lazy(() => import("./pages/BookPreorder"));
 const BookPreorderSuccess = lazy(() => import("./pages/BookPreorderSuccess"));
-const GetStarted = lazy(() => import("./pages/GetStarted"));
 const FAQ = lazy(() => import("./pages/FAQ"));
 const Join = lazy(() => import("./pages/Join"));
+const FreeClass = lazy(() => import("./pages/FreeClass"));
 const MyProgramme = lazy(() => import("./pages/MyProgramme"));
 
 // Admin dashboard — never loaded for a signed-out visitor.
@@ -133,10 +132,9 @@ const App = () => (
                   <Route path="/courses/:id" element={<CourseDetail />} />
                   <Route path="/gallery" element={<Gallery />} />
                   <Route path="/team" element={<Team />} />
-                  <Route path="/services" element={<Services />} />
                   <Route path="/faq" element={<FAQ />} />
                   <Route path="/join" element={<Join />} />
-                  <Route path="/get" element={<GetStarted />} />
+                  <Route path="/free-class" element={<FreeClass />} />
                   <Route
                     path="/payment/success"
                     element={
