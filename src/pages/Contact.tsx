@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Send, CheckCircle, MapPin, Phone, Mail, Clock } from "lucide-react";
+import { Link } from "react-router-dom";
+import { CheckCircle, MapPin, Phone, Mail, Clock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
@@ -56,103 +57,84 @@ export default function Contact() {
 
   return (
     <MainLayout>
-      {/* Hero Section */}
-      <section className="relative py-20 bg-gradient-to-br from-gray-100 via-white to-gray-100 dark:from-black dark:via-gray-900 dark:to-black">
-        <div className="absolute inset-0 bg-gradient-to-r from-yellow-400/10 to-yellow-300/5" />
-        <div className="relative container mx-auto px-4 text-center">
-          <h1 className="text-4xl md:text-6xl font-bold text-slate-900 dark:text-white mb-6">
-            Get in <span className="text-yellow-500 dark:text-yellow-400">Touch</span>
+      <section className="bg-[#F7F6F3] px-6 py-12 dark:bg-[#0F0F10] md:py-16">
+        <div className="mx-auto max-w-6xl">
+          <span className="text-[12px] font-extrabold uppercase tracking-[0.14em] text-amber-700 dark:text-primary">
+            Contact us
+          </span>
+          <h1 className="mt-3 text-[clamp(32px,4.5vw,52px)] font-extrabold leading-tight text-foreground">
+            Talk to the SOEA team
           </h1>
-          <p className="text-xl text-slate-600 dark:text-gray-300 max-w-2xl mx-auto">
-            Ready to start your journey in event planning? Let's discuss how the
-            Academy can help you.
+          <p className="mt-4 max-w-2xl text-[17px] leading-relaxed text-muted-foreground">
+            Questions about the Hybrid Programme, a course, scholarships or a partnership? Send us
+            a message, or reach us on WhatsApp. We reply within one working day.
           </p>
         </div>
       </section>
 
-      {/* Contact Content */}
-      <section className="py-16 bg-gray-50 dark:bg-[#0B0B0C]">
-        <div className="container mx-auto px-4 max-w-6xl">
-          <div className="grid lg:grid-cols-3 gap-12">
-            {/* Contact Info */}
-            <div className="lg:col-span-1 space-y-8">
-              <div>
-                <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-4">
-                  Join the Academy
-                </h2>
-                <p className="text-slate-600 dark:text-white/70 leading-relaxed">
-                  Whether you're looking to master event planning, build a professional
-                  network, or start your own business, we're here to equip you with
-                  expert knowledge and hands-on experience.
+      <section className="bg-background px-6 py-12 md:py-16">
+        <div className="mx-auto max-w-6xl">
+          <div className="grid gap-10 lg:grid-cols-3">
+            <div className="space-y-6 lg:col-span-1">
+              <div className="space-y-5">
+                <div className="flex items-start gap-4">
+                  <div className="rounded-xl bg-amber-100 p-3 dark:bg-amber-950/40">
+                    <Phone className="h-5 w-5 text-amber-800 dark:text-primary" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <h2 className="font-bold text-foreground">Call or WhatsApp</h2>
+                    <p className="text-[15px] text-muted-foreground">
+                      <a href="https://wa.me/2347043757985" target="_blank" rel="noopener noreferrer" className="hover:text-foreground">+234 704 375 7985</a>
+                      <br />
+                      <a href="https://wa.me/2348063191533" target="_blank" rel="noopener noreferrer" className="hover:text-foreground">+234 806 319 1533</a>
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-4">
+                  <div className="rounded-xl bg-amber-100 p-3 dark:bg-amber-950/40">
+                    <Mail className="h-5 w-5 text-amber-800 dark:text-primary" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <h2 className="font-bold text-foreground">Email</h2>
+                    <a href="mailto:schoolofeventsafrica@gmail.com" className="text-[15px] text-muted-foreground hover:text-foreground">
+                      schoolofeventsafrica@gmail.com
+                    </a>
+                  </div>
+                </div>
+                <div className="flex items-start gap-4">
+                  <div className="rounded-xl bg-amber-100 p-3 dark:bg-amber-950/40">
+                    <MapPin className="h-5 w-5 text-amber-800 dark:text-primary" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <h2 className="font-bold text-foreground">Office</h2>
+                    <p className="text-[15px] text-muted-foreground">Ayodele Okeowo Street, Gbagada, Lagos, Nigeria</p>
+                  </div>
+                </div>
+                <div className="flex items-start gap-4">
+                  <div className="rounded-xl bg-amber-100 p-3 dark:bg-amber-950/40">
+                    <Clock className="h-5 w-5 text-amber-800 dark:text-primary" aria-hidden="true" />
+                  </div>
+                  <div>
+                    <h2 className="font-bold text-foreground">Hours</h2>
+                    <p className="text-[15px] text-muted-foreground">Monday to Friday, 9am to 6pm<br />Saturday, 10am to 4pm</p>
+                  </div>
+                </div>
+              </div>
+              <div className="rounded-2xl border border-primary bg-amber-50 p-5 dark:bg-amber-950/20">
+                <p className="font-extrabold text-foreground">Ready to enrol?</p>
+                <p className="mt-1 text-[15px] text-muted-foreground">
+                  Intake 1 classes begin on 19 January 2027. You can enrol and pay online.
                 </p>
-              </div>
-
-              {/* Contact Details */}
-              <div className="space-y-6">
-                <div className="flex items-start gap-4">
-                  <div className="p-3 bg-yellow-100 dark:bg-yellow-900/30 rounded-lg">
-                    <MapPin className="h-5 w-5 text-yellow-600 dark:text-yellow-500" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-slate-900 dark:text-white">
-                      Office Location
-                    </h3>
-                    <p className="text-slate-600 dark:text-white/70 text-sm">
-                      Ayodele Okeowo Street
-                      <br />
-                      Gbagada
-                      <br />
-                      Lagos, Nigeria
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-4">
-                  <div className="p-3 bg-slate-200 dark:bg-black rounded-lg">
-                    <Phone className="h-5 w-5 text-yellow-600 dark:text-yellow-400" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-slate-900 dark:text-white">Phone</h3>
-                    <p className="text-slate-600 dark:text-white/70 text-sm">+234 704 375 7985</p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-4">
-                  <div className="p-3 bg-yellow-400 rounded-lg">
-                    <Mail className="h-5 w-5 text-white" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-slate-900 dark:text-white">Email</h3>
-                    <p className="text-slate-600 dark:text-white/70 text-sm">
-                      <a href="mailto:schoolofeventsafrica@gmail.com" className="hover:text-yellow-500 dark:hover:text-yellow-400 transition-colors">
-                        schoolofeventsafrica@gmail.com
-                      </a>
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-start gap-4">
-                  <div className="p-3 bg-slate-200 dark:bg-gray-800 rounded-lg">
-                    <Clock className="h-5 w-5 text-yellow-600 dark:text-yellow-400" />
-                  </div>
-                  <div>
-                    <h3 className="font-semibold text-slate-900 dark:text-white">Business Hours</h3>
-                    <p className="text-slate-600 dark:text-white/70 text-sm">
-                      Monday - Friday: 9:00 AM - 6:00 PM
-                      <br />
-                      Saturday: 10:00 AM - 4:00 PM
-                      <br />
-                    </p>
-                  </div>
+                <div className="mt-3 flex flex-wrap gap-3 text-sm font-bold">
+                  <Link to="/join" className="rounded-full bg-primary px-4 py-2 text-primary-foreground">See the Hybrid Programme</Link>
+                  <Link to="/free-class" className="rounded-full border border-foreground/60 px-4 py-2 text-foreground">Try the free class</Link>
                 </div>
               </div>
-
-              {/* Quick Links */}
             </div>
 
             {/* Contact Form */}
             <div className="lg:col-span-2">
-              <div className="bg-white dark:bg-[#151517] rounded-2xl shadow-lg p-8 border border-gray-100 dark:border-white/10">
+              <div className="rounded-3xl border border-border bg-card p-6 md:p-8">
                 {submitted ? (
                   <div className="text-center py-12">
                     <CheckCircle className="h-16 w-16 text-yellow-500 mx-auto mb-4" />
@@ -180,7 +162,7 @@ export default function Contact() {
                       <div className="space-y-2">
                         <Label
                           htmlFor="firstName"
-                          className="text-base font-bold text-[#0A2640] dark:text-white"
+                          className="text-base font-bold text-foreground"
                         >
                           First Name
                         </Label>
@@ -197,7 +179,7 @@ export default function Contact() {
                       <div className="space-y-2">
                         <Label
                           htmlFor="lastName"
-                          className="text-base font-bold text-[#0A2640] dark:text-white"
+                          className="text-base font-bold text-foreground"
                         >
                           Last Name
                         </Label>
@@ -216,7 +198,7 @@ export default function Contact() {
                     <div className="space-y-2">
                       <Label
                         htmlFor="phone"
-                        className="text-base font-bold text-[#0A2640] dark:text-white"
+                        className="text-base font-bold text-foreground"
                       >
                         What's your phone number? (Optional)
                       </Label>
@@ -233,7 +215,7 @@ export default function Contact() {
                     <div className="space-y-2">
                       <Label
                         htmlFor="email"
-                        className="text-base font-bold text-[#0A2640] dark:text-white"
+                        className="text-base font-bold text-foreground"
                       >
                         Email
                       </Label>
@@ -252,7 +234,7 @@ export default function Contact() {
                     <div className="space-y-2">
                       <Label
                         htmlFor="category"
-                        className="text-base font-bold text-[#0A2640] dark:text-white"
+                        className="text-base font-bold text-foreground"
                       >
                         How can we help?
                       </Label>
@@ -265,16 +247,18 @@ export default function Contact() {
                         className="h-14 w-full rounded-md border border-gray-200 dark:border-white/10 bg-white dark:bg-[#0B0B0C] px-3 py-2 text-base text-slate-900 dark:text-white focus:border-yellow-400 focus:ring-yellow-400 focus:outline-none"
                       >
                         <option value="" disabled>Select Category</option>
-                        <option value="Partnerships">Partnerships</option>
+                        <option value="Hybrid Programme">Hybrid Programme</option>
                         <option value="Courses">Courses</option>
-                        <option value="General Questions">General Questions</option>
+                        <option value="Scholarships">Scholarships</option>
+                        <option value="Partnerships">Partnerships</option>
+                        <option value="General Questions">General questions</option>
                       </select>
                     </div>
 
                     <div className="space-y-2">
                       <Label
                         htmlFor="message"
-                        className="text-base font-bold text-[#0A2640] dark:text-white"
+                        className="text-base font-bold text-foreground"
                       >
                         Message
                       </Label>

@@ -156,6 +156,12 @@ export const programmesApi = {
   ): Promise<{ message: string }> =>
     api.post(`/api/programmes/admin/learners/${id}/payments`, body).then((r) => r.data),
 
+  adminEdit: (
+    id: string,
+    body: { programmeSlug?: string; intake?: string; phone?: string; name?: string; amountPaid?: number },
+  ): Promise<{ message: string }> =>
+    api.patch(`/api/programmes/admin/learners/${id}`, body).then((r) => r.data),
+
   adminSetAccess: (
     id: string,
     body: { instalmentsGranted?: number; manualBilling?: boolean },

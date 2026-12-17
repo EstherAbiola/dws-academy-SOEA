@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
 import { StatsSkeleton } from '@/components/shared/SkeletonLoader';
 import { analyticsApi } from '@/api/analytics';
-import { Users, BookOpen, UserCheck, Layers, HelpCircle, TrendingUp, DollarSign, Award, ShieldCheck, CheckCircle2 } from 'lucide-react';
+import { Users, BookOpen, UserCheck, Layers, HelpCircle, TrendingUp, DollarSign, Award, ShieldCheck, CheckCircle2, GraduationCap } from 'lucide-react';
 import { Line } from 'react-chartjs-2';
 import { Chart as ChartJS, CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend, Filler } from 'chart.js';
 import type { DashboardStats } from '@/types/admin';
@@ -60,7 +61,8 @@ const Dashboard = () => {
     );
 
   const superAdminCards = [
-    { label: 'Total Users', value: formatStat(stats.totalUsers), icon: Users, color: 'text-blue-600', bg: 'bg-blue-50' },
+    { label: 'Learners', value: formatStat(stats.totalUsers), icon: Users, color: 'text-blue-600', bg: 'bg-blue-50' },
+    { label: 'Active in the last 7 days', value: formatStat(stats.activeUsers), icon: UserCheck, color: 'text-cyan-600', bg: 'bg-cyan-50' },
     { label: 'Total Admins', value: formatStat(stats.totalAdmins), icon: ShieldCheck, color: 'text-purple-600', bg: 'bg-purple-50' },
     { label: 'Total Courses', value: formatStat(stats.totalCourses), icon: BookOpen, color: 'text-emerald-600', bg: 'bg-emerald-50' },
     { label: 'Total Enrollments', value: formatStat(stats.totalEnrollments), icon: TrendingUp, color: 'text-violet-600', bg: 'bg-violet-50' },
@@ -128,6 +130,33 @@ const Dashboard = () => {
           </div>
         )}
       </div>
+
+      {isSuperAdmin && stats.programme && (
+        <Card className="border-primary/40">
+          <CardHeader className="flex flex-row flex-wrap items-center justify-between gap-3 space-y-0">
+            <CardTitle className="flex items-center gap-2 text-base">
+              <GraduationCap className="h-5 w-5" aria-hidden="true" /> Hybrid programme
+            </CardTitle>
+            <Link to="/dashboard/programme-learners" className="text-sm font-semibold text-amber-700 hover:underline dark:text-primary">
+              Open programme learners →
+            </Link>
+          </CardHeader>
+          <CardContent className="grid grid-cols-2 gap-4 lg:grid-cols-5">
+            {[
+              ['On a programme', formatStat(stats.programme.learners)],
+              ['Collected this month', formatCurrency(stats.programme.collectedThisMonth)],
+              ['Collected in total', formatCurrency(stats.programme.collected)],
+              ['Due in the next 7 days', formatStat(stats.programme.dueThisWeek)],
+              ['Paused for missed payment', formatStat(stats.programme.paused)],
+            ].map(([label, value]) => (
+              <div key={label} className="rounded-xl bg-muted/50 p-4">
+                <p className="text-[13px] text-muted-foreground">{label}</p>
+                <p className="mt-1 text-xl font-extrabold text-foreground">{value}</p>
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      )}
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {statCards.map((s) => (
@@ -202,44 +231,67 @@ const Dashboard = () => {
         )}
       </div>
 
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-base">
-            {isSuperAdmin ? 'Most Popular Courses (Platform)' : 'My Course Activity'}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>#</TableHead>
-                <TableHead>Course</TableHead>
-                <TableHead>Enrollments</TableHead>
-                <TableHead>Status</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {/* {popularCourses.length === 0 ? ( */}
-              <TableRow>
-                <TableHead>#</TableHead>
-                <TableHead>Course</TableHead>
-                <TableHead>Enrollments</TableHead>
-                <TableHead>Status</TableHead>
-              </TableRow>
-            </TableBody>
-            {/* </TableHeader> */}
-            <TableBody>
-              {/* {popularCourses.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={4} className="text-muted-foreground text-center py-8">
-                    No enrollment activity yet.
-                  </TableCell>
-                </TableRow>
-              )} */}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">
+              {isSuperAdmin ? 'Most popular courses' : 'My course activity'}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            {popularCourses.length === 0 ? (
+              <p className="py-8 text-center text-sm text-muted-foreground">
+                No enrolments yet. Popular courses will show here once learners start.
+              </p>
+            ) : (
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead className="w-10">#</TableHead>
+                    <TableHead>Course</TableHead>
+                    <TableHead className="text-right">Enrolments</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {popularCourses.slice(0, 8).map((c, i) => (
+                    <TableRow key={`${c.title}-${i}`}>
+                      <TableCell>{i + 1}</TableCell>
+                      <TableCell className="font-medium">{c.title}</TableCell>
+                      <TableCell className="text-right">
+                        <Badge variant="secondary">{formatStat(c.enrollments)}</Badge>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            )}
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Recent activity</CardTitle>
+          </CardHeader>
+          <CardContent>
+            {!stats.recentActivity?.length ? (
+              <p className="py-8 text-center text-sm text-muted-foreground">Nothing yet.</p>
+            ) : (
+              <ul className="divide-y divide-border">
+                {stats.recentActivity.map((a, i) => (
+                  <li key={i} className="flex items-start justify-between gap-4 py-3">
+                    <div className="min-w-0">
+                      <p className="font-medium text-foreground">{a.user}</p>
+                      <p className="text-sm text-muted-foreground">{a.activity}</p>
+                    </div>
+                    <span className="shrink-0 text-xs text-muted-foreground">
+                      {a.date ? new Date(a.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : ''}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 };

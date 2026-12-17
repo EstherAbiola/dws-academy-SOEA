@@ -24,7 +24,7 @@ const HeroSection = () => {
             decorators, caterers, MCs, vendors and venue owners.
           </p>
           <div className="mt-9 flex flex-wrap gap-4">
-            <Link to="/courses">
+            <Link to="/free-class">
               <Button size="lg">Start the free class</Button>
             </Link>
             <Link to="/join">
@@ -57,7 +57,7 @@ const HeroSection = () => {
               Business Foundations: Structure, Niche and Positioning
             </div>
             <Link
-              to="/courses"
+              to="/free-class"
               className="mt-3 inline-block border-b-2 border-primary text-sm font-bold text-foreground"
             >
               Watch now, free →

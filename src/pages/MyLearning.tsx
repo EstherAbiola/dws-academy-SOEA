@@ -38,6 +38,7 @@ const MyLearning = () => {
     const e = enrolledCourses.find((c) => c.courseId === courseId);
     const course = courses.find((c) => c.id === courseId);
     if (!e || !course) return 0;
+    if (e.isCompleted) return 100;
     const total = course.modules.reduce((acc, m) => acc + m.lessons.length, 0);
     return total > 0
       ? Math.round((e.completedLessons.length / total) * 100)
@@ -85,18 +86,80 @@ const MyLearning = () => {
           </Link>
         ))}
 
+        {courses.length > 0 && (() => {
+          const done = enrolledCourses.filter((e) => e.isCompleted).length;
+          const inProgress = courses
+            .map((c) => ({ course: c, progress: getProgress(c.id) }))
+            .filter((x) => x.progress < 100 && !enrolledCourses.find((e) => e.courseId === x.course.id)?.isCompleted);
+          // Programme learners go through the modules in order; everyone else picks
+          // up the course they've done most of.
+          const moduleOrder = programmes[0]?.modules
+            .filter((m) => m.unlocked && !m.completed && !m.paused && m.courseId)
+            .map((m) => m.courseId as string) ?? [];
+          const nextInOrder = moduleOrder
+            .map((id) => inProgress.find((x) => x.course.id === id))
+            .find(Boolean);
+          const next =
+            inProgress.filter((x) => x.progress > 0).sort((a, b) => b.progress - a.progress)[0] ||
+            nextInOrder ||
+            inProgress[0];
+          const average = Math.round(courses.reduce((sum, c) => sum + getProgress(c.id), 0) / courses.length);
+          return (
+            <>
+              <div className="mb-6 grid grid-cols-2 gap-3 md:grid-cols-4">
+                {[
+                  ["Courses", courses.length],
+                  ["Finished", done],
+                  ["Certificates", done],
+                  ["Overall progress", `${average}%`],
+                ].map(([label, value]) => (
+                  <div key={label as string} className="rounded-2xl border border-border bg-card p-4">
+                    <p className="text-[13px] text-muted-foreground">{label}</p>
+                    <p className="mt-1 text-2xl font-extrabold text-foreground">{value}</p>
+                  </div>
+                ))}
+              </div>
+              {next && (
+                <div className="mb-10 flex flex-wrap items-center gap-5 rounded-3xl bg-[#0B0B0C] p-5 text-white md:p-6">
+                  {next.course.thumbnail && (
+                    <img src={next.course.thumbnail} alt="" className="h-20 w-32 rounded-xl object-cover" />
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p className="text-xs font-extrabold uppercase tracking-wide text-primary">
+                      {next.progress > 0 ? "Continue where you left off" : "Start here"}
+                    </p>
+                    <p className="mt-1 text-lg font-extrabold">{next.course.title}</p>
+                    <div className="mt-2 flex items-center gap-3">
+                      <Progress value={next.progress} className="h-2 max-w-xs bg-white/20" />
+                      <span className="text-sm text-zinc-300">{next.progress}%</span>
+                    </div>
+                  </div>
+                  <Link to={`/learn/${next.course.id}`}>
+                    <Button className="rounded-full font-bold">
+                      {next.progress > 0 ? "Continue" : "Start learning"}
+                    </Button>
+                  </Link>
+                </div>
+              )}
+            </>
+          );
+        })()}
+
         {courses.length === 0 ? (
           <div className="text-center py-20 space-y-4">
             <BookOpen className="h-16 w-16 text-muted-foreground mx-auto" />
             <h3 className="text-xl font-semibold">No courses yet</h3>
             <p className="text-muted-foreground">
-              Enroll in a course to start learning
+              Start with the free class, or see the Hybrid Programme.
             </p>
-            <Link to="/courses">
-              <Button className="gradient-primary border-0 text-white">
-                Explore Academy
-              </Button>
-            </Link>
+            <div className="flex flex-wrap justify-center gap-3">
+              <Link to="/free-class">
+                <Button className="rounded-full font-bold">Start the free class</Button>
+              </Link>
+              <Link to="/join">
+                <Button variant="outline" className="rounded-full">See the Hybrid Programme</Button>
+              </Link>
+            </div>
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -140,7 +203,7 @@ const MyLearning = () => {
                     <Link to={`/learn/${course.id}`}>
                       <Button
                         size="sm"
-                        className="w-full gradient-primary border-0 text-white"
+                        className="w-full rounded-full font-bold"
                       >
                         {progress > 0 ? "Continue Learning" : "Start Learning"}
                       </Button>

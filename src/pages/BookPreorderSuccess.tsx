@@ -56,7 +56,7 @@ const BookPreorderSuccess = () => {
         <div className="mx-auto w-full max-w-[560px] text-center">
           {state.loading ? (
             <>
-              <Loader2 className="mx-auto h-10 w-10 animate-spin text-orange-600" />
+              <Loader2 className="mx-auto h-10 w-10 animate-spin text-amber-700" />
               <p className="mt-4 text-muted-foreground">Confirming your preorder...</p>
             </>
           ) : state.error && !state.preorder?.status ? (
@@ -64,7 +64,7 @@ const BookPreorderSuccess = () => {
               <h1 className="text-2xl font-bold text-foreground">Something went wrong</h1>
               <p className="mt-3 text-muted-foreground">{state.error}</p>
               <Link to="/books/money-on-the-table/preorder">
-                <Button className="mt-6 rounded-full bg-orange-600 text-white hover:bg-orange-700">
+                <Button className="mt-6 rounded-full bg-primary text-primary-foreground hover:bg-yellow-500">
                   Try Again
                 </Button>
               </Link>
@@ -76,8 +76,8 @@ const BookPreorderSuccess = () => {
             </>
           ) : (
             <>
-              <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-orange-100">
-                <CheckCircle2 className="h-10 w-10 text-orange-600" />
+              <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-amber-100">
+                <CheckCircle2 className="h-10 w-10 text-amber-700" />
               </div>
               <h1 className="mt-6 text-[clamp(26px,3.6vw,36px)] font-extrabold text-foreground">
                 You Are Officially On The List 🎉
@@ -91,7 +91,7 @@ const BookPreorderSuccess = () => {
                 experiences created for people who know they are capable of more.
               </p>
 
-              <div className="mt-10 rounded-2xl bg-orange-50 p-6 text-left">
+              <div className="mt-10 rounded-2xl bg-amber-50 p-6 text-left">
                 <p className="font-bold text-[#0B0B0C]">
                   While you wait for your copy, join the Money on the Table Launch Community.
                 </p>
@@ -101,7 +101,7 @@ const BookPreorderSuccess = () => {
                 <ul className="mt-4 space-y-2.5">
                   {perks.map((perk) => (
                     <li key={perk} className="flex items-start gap-2.5 text-sm text-[#1a1a1c]">
-                      <span className="mt-0.5 text-orange-600">✓</span>
+                      <span className="mt-0.5 text-amber-700">✓</span>
                       <span>{perk}</span>
                     </li>
                   ))}
@@ -109,7 +109,7 @@ const BookPreorderSuccess = () => {
               </div>
 
               <a href={COMMUNITY_URL} target="_blank" rel="noopener noreferrer">
-                <Button className="mt-8 h-14 rounded-full bg-orange-600 px-8 text-base font-bold text-white hover:bg-orange-700">
+                <Button className="mt-8 h-14 rounded-full bg-primary px-8 text-base font-bold text-primary-foreground hover:bg-yellow-500">
                   Join the Community <ArrowRight className="ml-2 h-5 w-5" />
                 </Button>
               </a>
