@@ -181,6 +181,9 @@ export const programmesApi = {
     failed: { name: string; message: string }[];
   }> => api.post("/api/programmes/admin/test-emails").then((r) => r.data),
 
+  adminLoadQuizzes: (): Promise<{ added: string[]; message: string }> =>
+    api.post("/api/programmes/admin/load-quizzes").then((r) => r.data),
+
   adminModules: (): Promise<{ courses: ModuleCourse[]; moduleCount: number }> =>
     api.get("/api/programmes/admin/modules").then((r) => r.data),
 

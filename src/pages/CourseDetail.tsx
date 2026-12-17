@@ -34,6 +34,8 @@ import { useEnrollmentStore } from "@/stores/enrollmentStore";
 import { useToast } from "@/hooks/use-toast";
 import type { Course } from "@/types";
 import VideoPreview from "@/components/video/VideoPreview";
+import { Link } from "react-router-dom";
+import { moduleContentFor, SOEA_INSTRUCTOR } from "@/lib/moduleContent";
 
 const CourseDetail = () => {
   const { id } = useParams<{ id: string }>();
@@ -262,43 +264,53 @@ const CourseDetail = () => {
       </MainLayout>
     );
 
+  // The programme module this course is (if any), for text the admin has not filled in yet.
+  const info = moduleContentFor(course.title);
+  const outcomes = course.whatYouLearn.length > 0 ? course.whatYouLearn : info?.outcomes ?? [];
+  const description =
+    course.description?.trim() || course.shortDescription?.trim() || info?.description || "";
+  const hasLessons = course.modules.some((m) => m.lessons.length > 0);
+  const lessonCount = hasLessons ? totalLessons : info?.lessons.length ?? 0;
+  const isFreeClass = /eventpreneur/i.test(course.title);
+
   return (
     <MainLayout>
       {/* Hero */}
-      <section className="bg-gradient-to-br from-gray-100 via-white to-gray-100 dark:from-black dark:via-gray-900 dark:to-black text-slate-900 dark:text-white py-10 md:py-12">
-        <div className="container grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div className="md:col-span-2 space-y-4">
-            <Badge
-              variant="secondary"
-              className="bg-black/10 dark:bg-[#151517]/20 text-slate-900 dark:text-white border-0"
-            >
-              {course.category}
-            </Badge>
-            <h1 className="text-3xl md:text-4xl font-bold">{course.title}</h1>
-            <p className="text-sm opacity-90">{course.shortDescription}</p>
-            <div className="flex flex-wrap items-center gap-4 text-sm opacity-80">
-              {avgRating > 0 && (
-                <span className="flex items-center gap-1">
-                  <Star className="h-4 w-4 fill-primary text-primary" />
-                  {avgRating} ({totalReviews} review
-                  {totalReviews !== 1 ? "s" : ""})
+      <section className="bg-[#F7F6F3] py-10 text-foreground dark:bg-[#0F0F10] md:py-14">
+        <div className="container grid grid-cols-1 gap-8 md:grid-cols-3">
+          <div className="space-y-4 md:col-span-2">
+            <p className="text-[12px] font-extrabold uppercase tracking-[0.14em] text-amber-700 dark:text-primary">
+              {info ? `Module ${info.number}` : course.category}
+              {course.level ? ` · ${course.level}` : ""}
+            </p>
+            <h1 className="text-3xl font-extrabold leading-tight md:text-[44px]">{course.title}</h1>
+            {description && (
+              <p className="max-w-2xl text-[16.5px] leading-relaxed text-muted-foreground">{description}</p>
+            )}
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm text-muted-foreground">
+              {lessonCount > 0 && (
+                <span className="flex items-center gap-1.5">
+                  <BookOpen className="h-4 w-4" aria-hidden="true" />
+                  {lessonCount} {lessonCount === 1 ? "lesson" : "lessons"}
                 </span>
               )}
-              <span className="flex items-center gap-1">
-                <Clock className="h-4 w-4" />
-                {course.duration}
+              <span className="flex items-center gap-1.5">
+                <Clock className="h-4 w-4" aria-hidden="true" />
+                Learn at your own pace
               </span>
-              <span className="flex items-center gap-1">
-                <BarChart3 className="h-4 w-4" />
-                {course.level}
-              </span>
+              {avgRating > 0 && (
+                <span className="flex items-center gap-1">
+                  <Star className="h-4 w-4 fill-primary text-primary" aria-hidden="true" />
+                  {avgRating} ({totalReviews} review{totalReviews !== 1 ? "s" : ""})
+                </span>
+              )}
+              <span>Taught by {SOEA_INSTRUCTOR.name}</span>
             </div>
-            <p className="text-sm opacity-80">
-              Created by{" "}
-              <span className="font-medium underline">
-                {course.instructor.name}
-              </span>
-            </p>
+            {isFreeClass && !enrolled && (
+              <p className="inline-block rounded-full bg-primary px-4 py-1.5 text-sm font-bold text-primary-foreground">
+                Lesson 1 is free. Start it today.
+              </p>
+            )}
           </div>
           <div className="flex flex-col gap-3">
             {enrolled ? (
@@ -350,6 +362,15 @@ const CourseDetail = () => {
                       ? "Secure Paystack checkout. Lifetime access after payment."
                       : "Full lifetime access"}
                   </p>
+                  {info && (
+                    <p className="border-t border-border pt-3 text-center text-[13px] text-muted-foreground">
+                      Or get all 11 modules with live classes and mentorship in the{" "}
+                      <Link to="/join" className="font-bold text-foreground underline">
+                        Hybrid Programme
+                      </Link>
+                      .
+                    </p>
+                  )}
                 </CardContent>
               </Card>
             )}
@@ -360,15 +381,15 @@ const CourseDetail = () => {
       <div className="container py-8 md:py-10 grid grid-cols-1 md:grid-cols-3 gap-8">
         <div className="md:col-span-2 space-y-8 md:space-y-10">
           {/* What You'll Learn */}
-          {course.whatYouLearn.length > 0 && (
+          {outcomes.length > 0 && (
             <section>
-              <h2 className="text-xl font-bold mb-4">What You'll Learn</h2>
+              <h2 className="mb-4 text-2xl font-extrabold">What you will learn</h2>
               <Card>
                 <CardContent className="p-6">
-                  <div className="grid sm:grid-cols-2 gap-3">
-                    {course.whatYouLearn.map((item, i) => (
-                      <div key={i} className="flex gap-2 text-sm">
-                        <CheckCircle2 className="h-5 w-5 text-accent shrink-0 mt-0.5" />
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    {outcomes.map((item, i) => (
+                      <div key={i} className="flex gap-2.5 text-[15px] leading-relaxed">
+                        <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-amber-700 dark:text-primary" aria-hidden="true" />
                         <span>{item}</span>
                       </div>
                     ))}
@@ -380,7 +401,20 @@ const CourseDetail = () => {
 
           {/* Curriculum */}
           <section>
-            <h2 className="text-xl font-bold mb-4">Course Curriculum</h2>
+            <h2 className="mb-4 text-2xl font-extrabold">Lessons</h2>
+            {!hasLessons && info && (
+              <ol className="mb-3 divide-y divide-border rounded-2xl border border-border bg-card">
+                {info.lessons.map((title, i) => (
+                  <li key={title} className="flex items-center gap-3 px-4 py-3 text-[15px]">
+                    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-muted text-xs font-bold">
+                      {i + 1}
+                    </span>
+                    <span className="flex-1">{title}</span>
+                    <span className="text-xs text-muted-foreground">Coming soon</span>
+                  </li>
+                ))}
+              </ol>
+            )}
             <div className="space-y-3">
               {course.modules.map((mod) => (
                 <Card key={mod.id}>
@@ -391,7 +425,7 @@ const CourseDetail = () => {
                   >
                     <div>
                       <h3 className="font-semibold text-sm">
-                        Module {mod.order}: {mod.title}
+                        {course.modules.length > 1 ? `Part ${mod.order}: ` : ""}{mod.title}
                       </h3>
                       <p className="text-xs text-muted-foreground">
                         {mod.lessons.length} lessons
@@ -431,7 +465,7 @@ const CourseDetail = () => {
                       {mod.quizId && (
                         <div className="flex items-center gap-3 p-2 rounded-md hover:bg-muted/50 text-sm text-accent font-medium">
                           <CheckCircle2 className="h-4 w-4" />
-                          <span>Module Quiz</span>
+                          <span>Quiz: 5 questions, 80% to pass</span>
                         </div>
                       )}
                     </div>
@@ -555,25 +589,33 @@ const CourseDetail = () => {
         {/* Instructor sidebar */}
         <div className="space-y-6">
           <Card>
-            <CardContent className="p-6 text-center space-y-3">
+            <CardContent className="space-y-3 p-6 text-center">
               <img
-                src={course.instructor.avatar}
-                alt={course.instructor.name}
-                className="h-20 w-20 rounded-full mx-auto object-cover"
+                src={SOEA_INSTRUCTOR.avatar}
+                alt=""
+                className="mx-auto h-20 w-20 rounded-full border border-border bg-white object-cover"
               />
-              <h3 className="font-semibold">{course.instructor.name}</h3>
-              {course.instructor.title && (
-                <p className="text-sm text-accent">
-                  {course.instructor.title}
-                </p>
-              )}
-              {course.instructor.bio && (
-                <p className="text-sm text-muted-foreground">
-                  {course.instructor.bio}
-                </p>
-              )}
+              <h3 className="font-bold">{SOEA_INSTRUCTOR.name}</h3>
+              <p className="text-sm font-semibold text-amber-700 dark:text-primary">{SOEA_INSTRUCTOR.title}</p>
+              <p className="text-sm text-muted-foreground">{SOEA_INSTRUCTOR.bio}</p>
             </CardContent>
           </Card>
+          {info && (
+            <div className="rounded-3xl bg-[#0B0B0C] p-6 text-white">
+              <p className="text-xs font-extrabold uppercase tracking-wide text-primary">Hybrid Programme</p>
+              <h3 className="mt-2 text-lg font-extrabold">This module is part of the 2027 Hybrid Programme</h3>
+              <p className="mt-2 text-[14.5px] text-zinc-300">
+                Get all 11 modules, live classes and practical sessions, mentorship, Town Halls and
+                official SOEA certification. From ₦350,000, payable monthly.
+              </p>
+              <Link
+                to="/join"
+                className="mt-4 inline-block rounded-full bg-primary px-5 py-2.5 text-sm font-bold text-primary-foreground"
+              >
+                See the programme
+              </Link>
+            </div>
+          )}
         </div>
       </div>
 

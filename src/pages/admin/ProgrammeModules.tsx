@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { Layers } from "lucide-react";
 import { toast } from "sonner";
@@ -58,6 +59,19 @@ const ProgrammeModules = () => {
     }
   };
 
+  const [loadingQuizzes, setLoadingQuizzes] = useState(false);
+  const loadQuizzes = async () => {
+    setLoadingQuizzes(true);
+    try {
+      const r = await programmesApi.adminLoadQuizzes();
+      toast.success(r.message);
+    } catch (err) {
+      toast.error(errorMessage(err, "Couldn't add the quizzes"));
+    } finally {
+      setLoadingQuizzes(false);
+    }
+  };
+
   const filtered = useMemo(
     () =>
       (courses ?? [])
@@ -85,6 +99,18 @@ const ProgrammeModules = () => {
           </Link>
         </p>
       </div>
+
+      {canEdit && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-card p-4 text-sm">
+          <span className="text-muted-foreground">
+            Each module has a ready-made five-question quiz (80% to pass). Add them to any module
+            course that does not have a quiz yet. Existing quizzes are never replaced.
+          </span>
+          <Button variant="outline" onClick={loadQuizzes} disabled={loadingQuizzes}>
+            {loadingQuizzes ? "Adding…" : "Add the module quizzes"}
+          </Button>
+        </div>
+      )}
 
       {courses && missing.length > 0 && (
         <div className="rounded-xl border border-amber-400 bg-amber-50 p-4 text-sm text-amber-950 dark:bg-amber-950/30 dark:text-amber-100">
