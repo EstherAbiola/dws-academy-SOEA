@@ -4,6 +4,9 @@ import { Download, Loader2, ArrowLeft } from "lucide-react";
 import MainLayout from "@/components/layouts/MainLayout";
 import { Button } from "@/components/ui/button";
 import Certificate from "@/components/certificate/Certificate";
+
+const CERT_WIDTH = 1123;
+const CERT_HEIGHT = 794;
 import { downloadCertificatePdf, downloadCertificateImage } from "@/components/certificate/downloadCertificate";
 import { useAuthStore } from "@/stores/authStore";
 import { useEnrollmentStore } from "@/stores/enrollmentStore";
@@ -21,6 +24,21 @@ const CertificatePage = () => {
   const user = useAuthStore((s) => s.user);
   const { getEnrolledCourse } = useEnrollmentStore();
   const [certificate, setCertificate] = useState<CertificateRecord | null>(null);
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [certScale, setCertScale] = useState(1);
+  useEffect(() => {
+    const box = boxRef.current;
+    if (!box) return;
+    const fit = () => {
+      const style = getComputedStyle(box);
+      const inner = box.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+      setCertScale(Math.min(1, inner / CERT_WIDTH));
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(box);
+    return () => observer.disconnect();
+  }, [certificate]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [downloadingPdf, setDownloadingPdf] = useState(false);
@@ -125,7 +143,16 @@ const CertificatePage = () => {
           </div>
         </div>
 
-        <div className="w-full overflow-x-auto rounded-lg border bg-muted/30 p-6 flex justify-center">
+        <div ref={boxRef} className="w-full rounded-lg border bg-muted/30 p-3 sm:p-6">
+          {/* The certificate is a fixed 1123 × 794 design, shrunk to fit narrow screens. */}
+          <div
+            className="mx-auto overflow-hidden"
+            style={{ width: CERT_WIDTH * certScale, height: CERT_HEIGHT * certScale }}
+          >
+            <div
+              data-cert-scale
+              style={{ width: CERT_WIDTH, transform: `scale(${certScale})`, transformOrigin: "top left" }}
+            >
           <Certificate
             ref={certRef}
             studentName={certificate.studentName}
@@ -135,6 +162,8 @@ const CertificatePage = () => {
             certificateId={certificate.certificateId}
             verifyUrl={verifyUrl}
           />
+            </div>
+          </div>
         </div>
       </div>
     </MainLayout>

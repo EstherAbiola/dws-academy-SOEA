@@ -144,12 +144,18 @@ const Certificate = forwardRef<HTMLDivElement, CertificateProps>(
               fontSize: 54,
               fontStyle: "italic",
               lineHeight: 1.15,
-              padding: "0 18px",
-              backgroundImage: `linear-gradient(transparent 58%, ${YELLOW} 58%, ${YELLOW} 92%, transparent 92%)`,
               textAlign: "center",
             }}
           >
-            {studentName}
+            {/* A real bar, not a gradient, so the highlight sits in the same place in downloads. */}
+            <span style={{ position: "relative", display: "inline-block", padding: "0 18px" }}>
+              <span
+                style={{ position: "absolute", left: 0, right: 0, bottom: "10%", height: "32%", background: YELLOW }}
+              />
+              <span style={{ position: "relative", display: "inline-block", lineHeight: 1, paddingBottom: 6 }}>
+                {studentName}
+              </span>
+            </span>
           </p>
           <p
             style={{
