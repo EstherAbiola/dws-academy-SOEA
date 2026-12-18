@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { takeAfterLogin } from "@/lib/afterLogin";
 import { errorField, errorMessage } from "@/lib/utils";
 import { Link, useNavigate } from "react-router-dom";
 import { Mail, Lock, Eye, EyeOff } from "lucide-react";
@@ -67,10 +68,11 @@ const Login = () => {
         description: "You have been logged in successfully.",
         duration: 1000,
       });
+      const next = takeAfterLogin();
       if (user.role === "admin" || user.role === "super-admin") {
         navigate("/dashboard");
       } else {
-        navigate("/");
+        navigate(next || "/");
       }
     } catch (err: unknown) {
       if (errorField(err, "code") === "EMAIL_NOT_VERIFIED") {

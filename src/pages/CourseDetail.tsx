@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
+import { rememberAfterLogin } from "@/lib/afterLogin";
 import PaystackFeeNote from "@/components/PaystackFeeNote";
 import { errorMessage } from "@/lib/utils";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useSearchParams } from "react-router-dom";
 import {
   Star,
   Clock,
@@ -107,6 +108,22 @@ const CourseDetail = () => {
   const hasCompleted = enrollment?.isCompleted ?? false;
   const isPaid = course?.pricingType === "paid" && Number(course?.price || 0) > 0;
 
+  // Back from sign-up and log-in (?start=1): open a free class straight away, enrolling first.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const startNow = searchParams.get("start") === "1";
+  useEffect(() => {
+    if (!startNow || !isAuthenticated || !course || !id) return;
+    if (enrolled) {
+      navigate(`/learn/${id}`, { replace: true });
+    } else if (!isPaid) {
+      enroll(id)
+        .then(() => navigate(`/learn/${id}`, { replace: true }))
+        .catch(() => setSearchParams({}, { replace: true }));
+    } else {
+      setSearchParams({}, { replace: true });
+    }
+  }, [startNow, isAuthenticated, course, id, enrolled, isPaid, enroll, navigate, setSearchParams]);
+
   // The student pays the course price and nothing else.
   const courseFee = Number(course?.price || 0);
 
@@ -119,7 +136,9 @@ const CourseDetail = () => {
 
   const handleEnroll = async () => {
     if (!isAuthenticated) {
-      navigate("/login");
+      // New visitors sign up first, then come straight back here and start the class.
+      if (id) rememberAfterLogin(`/courses/${id}?start=1`);
+      navigate("/signup");
       return;
     }
     if (id) {
@@ -129,6 +148,7 @@ const CourseDetail = () => {
           title: "Enrolled!",
           description: `You've been enrolled in ${course?.title}`,
         });
+        navigate(`/learn/${id}`);
       } catch (err: unknown) {
         toast({
           title: "Error",
