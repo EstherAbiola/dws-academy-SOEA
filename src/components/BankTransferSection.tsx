@@ -6,18 +6,32 @@ import { Textarea } from "@/components/ui/textarea";
 import { transfersApi, type BankDetails } from "@/api/transfers";
 import { api } from "@/services/api";
 import type { Course } from "@/types";
+import type { ProgrammePlan } from "@/api/programmes";
 
-const PROGRAMMES = [
-  { value: "programme:hybrid-3-month", label: "Hybrid Programme, 3 months (₦350,000)" },
-  { value: "programme:professional-year", label: "Hybrid Programme, 12 months (₦500,000)" },
-];
+const naira = (n: number) => `₦${Math.round(n).toLocaleString("en-NG")}`;
+
+/** Every way to pay for the programme: in full, or one instalment, for each plan. */
+const programmeOptions = (plans: ProgrammePlan[]) =>
+  plans.flatMap((p) => {
+    const label = p.durationMonths === 12 ? "Hybrid Programme, 12 months" : `Hybrid Programme, ${p.durationMonths} months`;
+    return [
+      { value: `programme:${p.slug}:full`, label: `${label}: full payment, ${naira(p.price)}`, amount: p.price },
+      {
+        value: `programme:${p.slug}:instalment`,
+        label: `${label}: one instalment, ${naira(p.instalmentAmount)}`,
+        amount: p.instalmentAmount,
+      },
+    ];
+  });
 
 /**
  * For people whose Paystack payment does not go through (Esther, 22 December 2026):
  * the account to pay into, and a form to send the receipt. The team approves it in
  * Admin › Bank transfers, which onboards the person like a Paystack payment.
  */
-const BankTransferSection = () => {
+const BankTransferSection = ({ plans }: { plans: ProgrammePlan[] }) => {
+  const options = programmeOptions(plans);
+  const [picked, setPicked] = useState<string[]>([]);
   const [open, setOpen] = useState(false);
   const [bank, setBank] = useState<BankDetails | null>(null);
   const [courses, setCourses] = useState<Course[]>([]);
@@ -36,9 +50,18 @@ const BankTransferSection = () => {
     if (!open || courses.length) return;
     api
       .getCourses()
-      .then((all) => setCourses(all.filter((c) => c.pricingType !== "free" && Number(c.price) > 0)))
+      .then((all) =>
+        setCourses(
+          all
+            .filter((c) => c.pricingType !== "free" && Number(c.price) > 0)
+            .sort((a, b) => (a.programmeModule ?? 99) - (b.programmeModule ?? 99) || a.title.localeCompare(b.title)),
+        ),
+      )
       .catch(() => {});
   }, [open, courses.length]);
+
+  const sumOf = (ids: string[]) =>
+    ids.reduce((n, id) => n + Number(courses.find((c) => c.id === id)?.price || 0), 0);
 
   const copy = async () => {
     if (!bank) return;
@@ -55,14 +78,21 @@ const BankTransferSection = () => {
     e.preventDefault();
     setError("");
     if (!form.item) return setError("Please choose what you paid for.");
+    if (form.item === "courses" && !picked.length) return setError("Please tick the course or courses you paid for.");
     if (!file) return setError("Please attach your payment receipt.");
-    const [payingFor, id] = form.item.split(":");
     const data = new FormData();
     data.append("name", form.name);
     data.append("email", form.email);
     data.append("phone", form.phone);
-    data.append("payingFor", payingFor);
-    data.append(payingFor === "course" ? "courseId" : "programmeSlug", id);
+    if (form.item === "courses") {
+      data.append("payingFor", "course");
+      picked.forEach((id) => data.append("courseIds", id));
+    } else {
+      const [, slug, option] = form.item.split(":");
+      data.append("payingFor", "programme");
+      data.append("programmeSlug", slug);
+      data.append("option", option);
+    }
     data.append("amount", form.amount);
     if (form.paidOn) data.append("paidOn", form.paidOn);
     data.append("note", form.note);
@@ -142,22 +172,55 @@ const BankTransferSection = () => {
               id="tr-item"
               required
               value={form.item}
-              onChange={(e) => set("item", e.target.value)}
+              onChange={(e) => {
+                const value = e.target.value;
+                set("item", value);
+                const chosen = options.find((o) => o.value === value);
+                if (chosen) set("amount", String(chosen.amount));
+                if (value === "courses") set("amount", picked.length ? String(sumOf(picked)) : "");
+              }}
               className="mt-1 h-10 w-full min-w-0 max-w-full rounded-md border border-input bg-background px-3 text-base"
             >
               <option value="">Choose one</option>
-              {PROGRAMMES.map((p) => (
+              {options.map((p) => (
                 <option key={p.value} value={p.value}>{p.label}</option>
               ))}
-              {courses.length > 0 && (
-                <optgroup label="A single course">
-                  {courses.map((c) => (
-                    <option key={c.id} value={`course:${c.id}`}>{c.title}</option>
-                  ))}
-                </optgroup>
-              )}
+              <option value="courses">One or more single courses</option>
             </select>
           </label>
+          {form.item === "courses" && (
+            <fieldset className="sm:col-span-2">
+              <legend className="text-sm font-bold">Tick every course this payment covers</legend>
+              {courses.length === 0 ? (
+                <p className="mt-2 text-sm text-muted-foreground">Loading courses…</p>
+              ) : (
+                <div className="mt-2 grid max-h-72 gap-2 overflow-y-auto rounded-md border border-input p-2 sm:grid-cols-2">
+                  {courses.map((c) => (
+                    <label
+                      key={c.id}
+                      className={`flex min-w-0 cursor-pointer items-start gap-2 rounded-md px-2 py-2 text-[14.5px] ${
+                        picked.includes(c.id) ? "bg-primary/15 font-semibold" : ""
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={picked.includes(c.id)}
+                        onChange={() => {
+                          const next = picked.includes(c.id) ? picked.filter((x) => x !== c.id) : [...picked, c.id];
+                          setPicked(next);
+                          set("amount", next.length ? String(sumOf(next)) : "");
+                        }}
+                        className="mt-1 accent-[#F4B400]"
+                      />
+                      <span className="min-w-0">
+                        {c.title} <span className="whitespace-nowrap text-muted-foreground">· {naira(Number(c.price))}</span>
+                      </span>
+                    </label>
+                  ))}
+                </div>
+              )}
+            </fieldset>
+          )}
           <label className="block">
             <span className="text-sm font-bold">Amount you transferred (₦)</span>
             <Input id="tr-amount" inputMode="numeric" required placeholder="e.g. 175000" value={form.amount} onChange={(e) => set("amount", e.target.value)} className="mt-1 text-base" />
