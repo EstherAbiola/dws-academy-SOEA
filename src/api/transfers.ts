@@ -13,6 +13,8 @@ export interface TransferClaim {
   phone: string;
   payingFor: "programme" | "course" | "book";
   deliveryDetails?: string;
+  /** Sponsored people; empty when the payer paid for themselves. */
+  people?: { name: string; email: string; phone?: string }[];
   item: string;
   amount: number;
   paidOn: string | null;

@@ -123,6 +123,19 @@ const BankTransfers = () => {
                     {new Date(c.createdAt).toLocaleDateString("en-GB")}
                   </p>
                   {c.deliveryDetails && <p className="text-sm">Deliver to: {c.deliveryDetails}</p>}
+                  {c.people && c.people.length > 0 && (
+                    <div className="text-sm">
+                      <p className="font-semibold">Sponsored by {c.name}, for:</p>
+                      <ul className="ml-4 list-disc">
+                        {c.people.map((p) => (
+                          <li key={p.email} className="break-words">
+                            {p.name} · {p.email}
+                            {p.phone ? ` · ${p.phone}` : ""}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                   {c.note && <p className="text-sm text-muted-foreground">“{c.note}”</p>}
                   {c.status === "rejected" && c.reviewNote && (
                     <p className="text-sm text-muted-foreground">Reason given: {c.reviewNote}</p>
@@ -170,8 +183,10 @@ const BankTransfers = () => {
             <DialogTitle>Approve {approving?.name}'s transfer</DialogTitle>
           </DialogHeader>
           <p className="text-sm text-muted-foreground">
-            Only approve once you can see the money in the account. They will get access to {approving?.item} and a
-            welcome email straight away.
+            Only approve once you can see the money in the account.{" "}
+            {approving?.people?.length
+              ? `Each of the ${approving.people.length} people will get their own account, access and welcome email, and the sponsor will get a confirmation.`
+              : `They will get access to ${approving?.item} and a welcome email straight away.`}
           </p>
           <label className="block">
             <span className="text-sm font-bold">Amount received (₦)</span>

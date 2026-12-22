@@ -36,6 +36,9 @@ const programmeOptions = (plans: ProgrammePlan[]) =>
 const BankTransferSection = ({ plans }: { plans: ProgrammePlan[] }) => {
   const options = programmeOptions(plans);
   const [picked, setPicked] = useState<string[]>([]);
+  // Sponsoring: paying for other people (each gets their own account and access).
+  const [sponsor, setSponsor] = useState(false);
+  const [people, setPeople] = useState([{ name: "", email: "", phone: "" }]);
   const [open, setOpen] = useState(false);
   const [bank, setBank] = useState<BankDetails | null>(null);
   const [courses, setCourses] = useState<Course[]>([]);
@@ -77,6 +80,26 @@ const BankTransferSection = ({ plans }: { plans: ProgrammePlan[] }) => {
   const sumOf = (ids: string[]) =>
     ids.reduce((n, id) => n + Number(courses.find((c) => c.id === id)?.price || 0), 0);
 
+  const chosen = options.find((o) => o.value === form.item);
+  const count = sponsor && form.item !== "book" ? people.length : 1;
+  /** The set amount to transfer (an instalment is typed instead, see below). */
+  const fixedAmount =
+    form.item === "book"
+      ? BOOK_PRICE * Math.max(1, Number(form.copies) || 1)
+      : form.item === "courses"
+        ? sumOf(picked) * count
+        : chosen && !chosen.instalment
+          ? chosen.amount * count
+          : 0;
+  const setCount = (n: number) => {
+    const size = Math.max(1, Math.min(20, n || 1));
+    const next = Array.from({ length: size }, (_, i) => people[i] ?? { name: "", email: "", phone: "" });
+    setPeople(next);
+    if (chosen?.instalment) set("amount", String(chosen.amount * (sponsor ? size : 1)));
+  };
+  const setPerson = (i: number, key: "name" | "email" | "phone", value: string) =>
+    setPeople((list) => list.map((p, j) => (j === i ? { ...p, [key]: value } : p)));
+
   const copy = async () => {
     if (!bank) return;
     try {
@@ -93,11 +116,16 @@ const BankTransferSection = ({ plans }: { plans: ProgrammePlan[] }) => {
     setError("");
     if (!form.item) return setError("Please choose what you paid for.");
     if (form.item === "courses" && !picked.length) return setError("Please tick the course or courses you paid for.");
-    const option = options.find((o) => o.value === form.item);
-    if (option?.instalment) {
+    if (chosen?.instalment) {
       const typed = Number(form.amount.replace(/[^\d]/g, ""));
-      if (!(typed >= option.amount)) return setError(`An instalment must be at least ${naira(option.amount)}.`);
-      if (typed > option.max) return setError(`The most you can pay is the full ${naira(option.max)}.`);
+      if (!(typed >= chosen.amount * count)) return setError(`An instalment must be at least ${naira(chosen.amount * count)}.`);
+      if (typed > chosen.max * count) return setError(`The most you can pay is the full ${naira(chosen.max * count)}.`);
+    }
+    if (sponsor && form.item !== "book") {
+      const emails = people.map((p) => p.email.trim().toLowerCase());
+      if (people.some((p) => !p.name.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(p.email.trim())))
+        return setError("Please give a name and a valid email address for each person you are paying for.");
+      if (new Set(emails).size !== emails.length) return setError("Each person needs a different email address.");
     }
     if (form.item === "book" && !form.delivery.trim()) return setError("Please tell us where to deliver your book.");
     if (!file) return setError("Please attach your payment receipt.");
@@ -118,7 +146,8 @@ const BankTransferSection = ({ plans }: { plans: ProgrammePlan[] }) => {
       data.append("programmeSlug", slug);
       data.append("option", option);
     }
-    data.append("amount", form.amount);
+    if (sponsor && form.item !== "book") data.append("people", JSON.stringify(people));
+    data.append("amount", chosen?.instalment ? form.amount : String(fixedAmount));
     if (form.paidOn) data.append("paidOn", form.paidOn);
     data.append("note", form.note);
     data.append("receipt", file);
@@ -144,6 +173,11 @@ const BankTransferSection = ({ plans }: { plans: ProgrammePlan[] }) => {
       <p className="mt-2 max-w-2xl text-[15.5px] text-muted-foreground">
         You can pay by bank transfer instead. Transfer the amount to the account below, then send us your receipt
         here. We will confirm it and set up your access, usually within one working day.
+      </p>
+      <p className="mt-2 max-w-2xl rounded-xl bg-primary/10 px-4 py-3 text-[14.5px]">
+        <strong>Paying for someone else, or for a group?</strong> You can sponsor up to 20 people with one transfer.
+        Choose "Other people" on the form and add each person's name and email. The amount is worked out for the number
+        of people, and each person gets their own account and welcome email.
       </p>
 
       <dl className="mt-5 grid max-w-3xl gap-3 sm:grid-cols-3">
@@ -200,8 +234,8 @@ const BankTransferSection = ({ plans }: { plans: ProgrammePlan[] }) => {
               onChange={(e) => {
                 const value = e.target.value;
                 set("item", value);
-                const chosen = options.find((o) => o.value === value);
-                if (chosen) set("amount", String(chosen.amount));
+                const option = options.find((o) => o.value === value);
+                if (option) set("amount", String(option.amount * count));
                 if (value === "courses") set("amount", picked.length ? String(sumOf(picked)) : "");
                 if (value === "book") set("amount", String(BOOK_PRICE * (Number(form.copies) || 1)));
               }}
@@ -271,8 +305,66 @@ const BankTransferSection = ({ plans }: { plans: ProgrammePlan[] }) => {
               </label>
             </>
           )}
+          {form.item && form.item !== "book" && (
+            <fieldset className="sm:col-span-2">
+              <legend className="text-sm font-bold">Who is this payment for?</legend>
+              <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                {[
+                  { value: false, label: "Just me" },
+                  { value: true, label: "Other people (I am sponsoring them)" },
+                ].map((o) => (
+                  <label
+                    key={o.label}
+                    className={`flex cursor-pointer items-center gap-2 rounded-xl border px-3 py-3 text-[15px] ${
+                      sponsor === o.value ? "border-primary bg-primary/10 font-semibold" : "border-input"
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="tr-for"
+                      checked={sponsor === o.value}
+                      onChange={() => {
+                        setSponsor(o.value);
+                        if (chosen?.instalment) set("amount", String(chosen.amount * (o.value ? people.length : 1)));
+                      }}
+                      className="accent-[#F4B400]"
+                    />
+                    {o.label}
+                  </label>
+                ))}
+              </div>
+              {sponsor && (
+                <div className="mt-3 space-y-3">
+                  <label className="flex items-center gap-3">
+                    <span className="text-sm font-bold">How many people are you paying for?</span>
+                    <Input
+                      id="tr-count"
+                      type="number"
+                      min={1}
+                      max={20}
+                      value={people.length}
+                      onChange={(e) => setCount(Number(e.target.value))}
+                      className="w-24 text-base"
+                    />
+                  </label>
+                  <p className="text-[13px] text-muted-foreground">
+                    Each person gets their own account, access and welcome email, so we need their name and email. You
+                    can include yourself as one of them.
+                  </p>
+                  {people.map((person, i) => (
+                    <div key={i} className="grid gap-2 rounded-xl border border-input p-3 sm:grid-cols-3 [&>*]:min-w-0">
+                      <span className="text-sm font-bold sm:col-span-3">Person {i + 1}</span>
+                      <Input aria-label={`Person ${i + 1} full name`} placeholder="Full name" value={person.name} onChange={(e) => setPerson(i, "name", e.target.value)} className="text-base" />
+                      <Input aria-label={`Person ${i + 1} email`} type="email" placeholder="Email address" value={person.email} onChange={(e) => setPerson(i, "email", e.target.value)} className="text-base" />
+                      <Input aria-label={`Person ${i + 1} phone`} type="tel" placeholder="Phone (optional)" value={person.phone} onChange={(e) => setPerson(i, "phone", e.target.value)} className="text-base" />
+                    </div>
+                  ))}
+                </div>
+              )}
+            </fieldset>
+          )}
           {(() => {
-            const option = options.find((o) => o.value === form.item);
+            const option = chosen;
             if (option?.instalment) {
               return (
                 <label className="block">
@@ -286,17 +378,20 @@ const BankTransferSection = ({ plans }: { plans: ProgrammePlan[] }) => {
                     className="mt-1 text-base"
                   />
                   <span className="mt-1 block text-[12.5px] text-muted-foreground">
-                    At least {naira(option.amount)}. You can pay more to clear your balance early, up to {naira(option.max)}.
+                    At least {naira(option.amount * count)}
+                    {count > 1 ? ` (${naira(option.amount)} for each of ${count} people)` : ""}. You can pay more to
+                    clear the balance early, up to {naira(option.max * count)}.
                   </span>
                 </label>
               );
             }
-            if (!form.item || !form.amount) return null;
+            if (!form.item || !fixedAmount) return null;
             return (
               <div>
                 <span className="text-sm font-bold">Amount to transfer</span>
                 <p className="mt-1 flex h-10 items-center rounded-md bg-muted/60 px-3 text-base font-extrabold">
-                  {naira(Number(form.amount))}
+                  {naira(fixedAmount)}
+                  {count > 1 && <span className="ml-2 text-sm font-semibold text-muted-foreground">for {count} people</span>}
                 </p>
               </div>
             );
