@@ -251,7 +251,7 @@ export const MODULE_CONTENT: ModuleContent[] = [
 ];
 
 /** The modules that are still being prepared and show "Coming soon" (Esther, 17 December 2026). */
-export const COMING_SOON_MODULES = [6, 8];
+export const COMING_SOON_MODULES = [6, 7, 8, 10];
 
 /** The free Eventpreneur class is its own course and is not a programme module. */
 export const isFreeClassTitle = (title: string) => /free class/i.test(title);

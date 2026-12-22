@@ -115,7 +115,7 @@ const ProgrammeModules = () => {
       {courses && missing.length > 0 && (
         <div className="rounded-xl border border-amber-400 bg-amber-50 p-4 text-sm text-amber-950 dark:bg-amber-950/30 dark:text-amber-100">
           Not set yet: {missing.map((n) => `Module ${n}`).join(", ")}. Learners will see these as
-          "Being prepared" until a course is chosen and published (Modules 6 and 8 show "Coming soon").
+          "Being prepared" until a course is chosen and published (Modules 6, 7, 8 and 10 show "Coming soon").
         </div>
       )}
 

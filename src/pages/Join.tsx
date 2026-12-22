@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import PaystackFeeNote from "@/components/PaystackFeeNote";
+import BankTransferSection from "@/components/BankTransferSection";
 import { Link } from "react-router-dom";
 import { Check } from "lucide-react";
 import MainLayout from "@/components/layouts/MainLayout";
@@ -58,7 +59,6 @@ const BLURB: Record<string, string> = {
 };
 
 const DATES = [
-  { label: "Registration closes", value: "12 January 2027, 12 noon" },
   { label: "Classes begin", value: "19 January 2027" },
   { label: "Graduation", value: "13 November 2027" },
 ];
@@ -95,7 +95,7 @@ const Join = () => {
             </p>
           </div>
 
-          <dl className="mt-8 grid max-w-3xl gap-3 sm:grid-cols-3">
+          <dl className="mt-8 grid max-w-2xl gap-3 sm:grid-cols-2">
             {DATES.map((d) => (
               <div key={d.label} className="rounded-2xl border border-border bg-card px-5 py-4">
                 <dt className="text-[13px] font-semibold text-muted-foreground">{d.label}</dt>
@@ -183,10 +183,15 @@ const Join = () => {
                     Pay monthly · {plan.instalmentCount} × {naira(plan.instalmentAmount)}
                   </a>
                   <PaystackFeeNote className="text-center" />
+                  <a href="#pay-by-transfer" className="text-center text-[13px] font-semibold underline underline-offset-2">
+                    Paystack not working? Pay by bank transfer
+                  </a>
                 </div>
               </div>
             ))}
           </div>
+
+          <BankTransferSection plans={plans} />
 
           <div className="mt-14 grid gap-10 lg:grid-cols-2">
             <div>

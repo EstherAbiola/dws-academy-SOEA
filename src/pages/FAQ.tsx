@@ -50,7 +50,7 @@ const faqData = [
       },
       {
         q: "When does Intake 1 start?",
-        a: "Registration closes on 12 January 2027 at 12 noon. Classes begin on 19 January 2027, and graduation is on 13 November 2027. Spaces are strictly limited.",
+        a: "Classes begin on 19 January 2027, and graduation is on 13 November 2027. You can join at any time: there is no closing date for registration.",
       },
       {
         q: "How do I enrol in the Hybrid Programme?",
