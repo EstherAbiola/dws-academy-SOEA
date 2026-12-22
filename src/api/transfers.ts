@@ -11,7 +11,8 @@ export interface TransferClaim {
   name: string;
   email: string;
   phone: string;
-  payingFor: "programme" | "course";
+  payingFor: "programme" | "course" | "book";
+  deliveryDetails?: string;
   item: string;
   amount: number;
   paidOn: string | null;

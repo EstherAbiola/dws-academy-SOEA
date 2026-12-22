@@ -9,17 +9,21 @@ import type { Course } from "@/types";
 import type { ProgrammePlan } from "@/api/programmes";
 
 const naira = (n: number) => `₦${Math.round(n).toLocaleString("en-NG")}`;
+/** Price of one copy of Money on the Table (matches the server). */
+const BOOK_PRICE = 15000;
 
 /** Every way to pay for the programme: in full, or one instalment, for each plan. */
 const programmeOptions = (plans: ProgrammePlan[]) =>
   plans.flatMap((p) => {
     const label = p.durationMonths === 12 ? "Hybrid Programme, 12 months" : `Hybrid Programme, ${p.durationMonths} months`;
     return [
-      { value: `programme:${p.slug}:full`, label: `${label}: full payment, ${naira(p.price)}`, amount: p.price },
+      { value: `programme:${p.slug}:full`, label: `${label}: full payment, ${naira(p.price)}`, amount: p.price, max: p.price },
       {
         value: `programme:${p.slug}:instalment`,
-        label: `${label}: one instalment, ${naira(p.instalmentAmount)}`,
+        label: `${label}: instalment, from ${naira(p.instalmentAmount)}`,
         amount: p.instalmentAmount,
+        max: p.price,
+        instalment: true,
       },
     ];
   });
@@ -40,7 +44,17 @@ const BankTransferSection = ({ plans }: { plans: ProgrammePlan[] }) => {
   const [done, setDone] = useState("");
   const [error, setError] = useState("");
   const [file, setFile] = useState<File | null>(null);
-  const [form, setForm] = useState({ name: "", email: "", phone: "", item: "", amount: "", paidOn: "", note: "" });
+  const [form, setForm] = useState({
+    name: "",
+    email: "",
+    phone: "",
+    item: "",
+    amount: "",
+    paidOn: "",
+    note: "",
+    copies: "1",
+    delivery: "",
+  });
   const set = (key: keyof typeof form, value: string) => setForm((f) => ({ ...f, [key]: value }));
 
   useEffect(() => {
@@ -79,6 +93,13 @@ const BankTransferSection = ({ plans }: { plans: ProgrammePlan[] }) => {
     setError("");
     if (!form.item) return setError("Please choose what you paid for.");
     if (form.item === "courses" && !picked.length) return setError("Please tick the course or courses you paid for.");
+    const option = options.find((o) => o.value === form.item);
+    if (option?.instalment) {
+      const typed = Number(form.amount.replace(/[^\d]/g, ""));
+      if (!(typed >= option.amount)) return setError(`An instalment must be at least ${naira(option.amount)}.`);
+      if (typed > option.max) return setError(`The most you can pay is the full ${naira(option.max)}.`);
+    }
+    if (form.item === "book" && !form.delivery.trim()) return setError("Please tell us where to deliver your book.");
     if (!file) return setError("Please attach your payment receipt.");
     const data = new FormData();
     data.append("name", form.name);
@@ -87,6 +108,10 @@ const BankTransferSection = ({ plans }: { plans: ProgrammePlan[] }) => {
     if (form.item === "courses") {
       data.append("payingFor", "course");
       picked.forEach((id) => data.append("courseIds", id));
+    } else if (form.item === "book") {
+      data.append("payingFor", "book");
+      data.append("quantity", form.copies);
+      data.append("deliveryDetails", form.delivery);
     } else {
       const [, slug, option] = form.item.split(":");
       data.append("payingFor", "programme");
@@ -178,6 +203,7 @@ const BankTransferSection = ({ plans }: { plans: ProgrammePlan[] }) => {
                 const chosen = options.find((o) => o.value === value);
                 if (chosen) set("amount", String(chosen.amount));
                 if (value === "courses") set("amount", picked.length ? String(sumOf(picked)) : "");
+                if (value === "book") set("amount", String(BOOK_PRICE * (Number(form.copies) || 1)));
               }}
               className="mt-1 h-10 w-full min-w-0 max-w-full rounded-md border border-input bg-background px-3 text-base"
             >
@@ -186,6 +212,7 @@ const BankTransferSection = ({ plans }: { plans: ProgrammePlan[] }) => {
                 <option key={p.value} value={p.value}>{p.label}</option>
               ))}
               <option value="courses">One or more single courses</option>
+              <option value="book">Book: Money on the Table ({naira(BOOK_PRICE)} a copy)</option>
             </select>
           </label>
           {form.item === "courses" && (
@@ -221,10 +248,59 @@ const BankTransferSection = ({ plans }: { plans: ProgrammePlan[] }) => {
               )}
             </fieldset>
           )}
-          <label className="block">
-            <span className="text-sm font-bold">Amount you transferred (₦)</span>
-            <Input id="tr-amount" inputMode="numeric" required placeholder="e.g. 175000" value={form.amount} onChange={(e) => set("amount", e.target.value)} className="mt-1 text-base" />
-          </label>
+          {form.item === "book" && (
+            <>
+              <label className="block">
+                <span className="text-sm font-bold">Number of copies</span>
+                <Input
+                  id="tr-copies"
+                  type="number"
+                  min={1}
+                  max={100}
+                  value={form.copies}
+                  onChange={(e) => {
+                    set("copies", e.target.value);
+                    set("amount", String(BOOK_PRICE * Math.max(1, Number(e.target.value) || 1)));
+                  }}
+                  className="mt-1 text-base"
+                />
+              </label>
+              <label className="block sm:col-span-2">
+                <span className="text-sm font-bold">Delivery address and any notes</span>
+                <Textarea id="tr-delivery" rows={2} value={form.delivery} onChange={(e) => set("delivery", e.target.value)} className="mt-1 text-base" />
+              </label>
+            </>
+          )}
+          {(() => {
+            const option = options.find((o) => o.value === form.item);
+            if (option?.instalment) {
+              return (
+                <label className="block">
+                  <span className="text-sm font-bold">Amount you transferred (₦)</span>
+                  <Input
+                    id="tr-amount"
+                    inputMode="numeric"
+                    required
+                    value={form.amount}
+                    onChange={(e) => set("amount", e.target.value.replace(/[^\d]/g, ""))}
+                    className="mt-1 text-base"
+                  />
+                  <span className="mt-1 block text-[12.5px] text-muted-foreground">
+                    At least {naira(option.amount)}. You can pay more to clear your balance early, up to {naira(option.max)}.
+                  </span>
+                </label>
+              );
+            }
+            if (!form.item || !form.amount) return null;
+            return (
+              <div>
+                <span className="text-sm font-bold">Amount to transfer</span>
+                <p className="mt-1 flex h-10 items-center rounded-md bg-muted/60 px-3 text-base font-extrabold">
+                  {naira(Number(form.amount))}
+                </p>
+              </div>
+            );
+          })()}
           <label className="block">
             <span className="text-sm font-bold">Date of transfer</span>
             <Input id="tr-date" type="date" value={form.paidOn} onChange={(e) => set("paidOn", e.target.value)} className="mt-1 text-base" />

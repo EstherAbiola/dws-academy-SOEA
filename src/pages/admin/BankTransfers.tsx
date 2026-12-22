@@ -81,8 +81,8 @@ const BankTransfers = () => {
       <div>
         <h1 className="text-2xl font-bold">Bank transfers</h1>
         <p className="text-muted-foreground">
-          People who paid by transfer and sent their receipt from the Join page. Check the money has arrived in the
-          account, then approve: they are onboarded and emailed automatically.
+          People who paid by transfer and sent their receipt from the Join page. Open each receipt, check the money has
+          arrived in the bank account, then approve: they are onboarded and emailed automatically.
           {waiting > 0 && <strong className="text-foreground"> {waiting} waiting for you.</strong>}
         </p>
       </div>
@@ -96,7 +96,20 @@ const BankTransfers = () => {
           {claims.map((c) => (
             <Card key={c.id}>
               <CardContent className="flex flex-col gap-4 p-5 md:flex-row md:items-center md:justify-between">
-                <div className="min-w-0 space-y-1">
+                <a
+                  href={c.receiptUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex h-28 w-full shrink-0 items-center justify-center overflow-hidden rounded-lg border bg-muted/40 text-sm font-semibold text-muted-foreground md:w-28"
+                  title="Open the receipt"
+                >
+                  {/\.(png|jpe?g|webp|gif)(\?|$)/i.test(c.receiptUrl) ? (
+                    <img src={c.receiptUrl} alt={`Receipt from ${c.name}`} className="h-full w-full object-cover" />
+                  ) : (
+                    <span>PDF receipt</span>
+                  )}
+                </a>
+                <div className="min-w-0 flex-1 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="font-bold">{c.name}</span>
                     <Badge className={STATUS[c.status].cls}>{STATUS[c.status].label}</Badge>
@@ -109,6 +122,7 @@ const BankTransfers = () => {
                     {c.paidOn ? ` · paid ${new Date(c.paidOn).toLocaleDateString("en-GB")}` : ""} · sent{" "}
                     {new Date(c.createdAt).toLocaleDateString("en-GB")}
                   </p>
+                  {c.deliveryDetails && <p className="text-sm">Deliver to: {c.deliveryDetails}</p>}
                   {c.note && <p className="text-sm text-muted-foreground">“{c.note}”</p>}
                   {c.status === "rejected" && c.reviewNote && (
                     <p className="text-sm text-muted-foreground">Reason given: {c.reviewNote}</p>
