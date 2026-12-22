@@ -28,9 +28,15 @@ export interface VerifyCertificateResult {
   error?: string;
 }
 
+/** Thrown when a free class wants the learner's feedback before the certificate. */
+export class NeedsFeedbackError extends Error {}
+
 async function parseOrThrow<T>(res: Response): Promise<T> {
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || "Request failed");
+  if (!res.ok) {
+    if (data.needsFeedback) throw new NeedsFeedbackError(data.error || "Feedback needed");
+    throw new Error(data.error || "Request failed");
+  }
   return data as T;
 }
 

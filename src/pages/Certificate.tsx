@@ -10,7 +10,8 @@ const CERT_HEIGHT = 794;
 import { downloadCertificatePdf, downloadCertificateImage } from "@/components/certificate/downloadCertificate";
 import { useAuthStore } from "@/stores/authStore";
 import { useEnrollmentStore } from "@/stores/enrollmentStore";
-import { certificatesApi, type CertificateRecord } from "@/api/certificates";
+import { certificatesApi, NeedsFeedbackError, type CertificateRecord } from "@/api/certificates";
+import FeedbackForm from "@/components/certificate/FeedbackForm";
 
 const formatDate = (iso?: string) =>
   new Date(iso ?? Date.now()).toLocaleDateString("en-US", {
@@ -24,6 +25,8 @@ const CertificatePage = () => {
   const user = useAuthStore((s) => s.user);
   const { getEnrolledCourse } = useEnrollmentStore();
   const [certificate, setCertificate] = useState<CertificateRecord | null>(null);
+  const [needsFeedback, setNeedsFeedback] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   const boxRef = useRef<HTMLDivElement>(null);
   const [certScale, setCertScale] = useState(1);
   useEffect(() => {
@@ -56,10 +59,13 @@ const CertificatePage = () => {
     setLoading(true);
     certificatesApi
       .issue(courseId)
-      .then(setCertificate)
-      .catch((err: Error) => setError(err.message))
+      .then((c) => {
+        setCertificate(c);
+        setNeedsFeedback(false);
+      })
+      .catch((err: Error) => (err instanceof NeedsFeedbackError ? setNeedsFeedback(true) : setError(err.message)))
       .finally(() => setLoading(false));
-  }, [courseId, isCompleted]);
+  }, [courseId, isCompleted, attempt]);
 
   const handleDownloadPdf = async () => {
     if (!certRef.current || !certificate) return;
@@ -91,6 +97,20 @@ const CertificatePage = () => {
     return (
       <MainLayout>
         <div className="container py-20 text-center text-muted-foreground">Loading...</div>
+      </MainLayout>
+    );
+  }
+
+  if (needsFeedback && courseId) {
+    return (
+      <MainLayout>
+        <div className="container py-10">
+          <FeedbackForm
+            courseId={courseId}
+            courseName="the class"
+            onDone={() => setAttempt((n) => n + 1)}
+          />
+        </div>
       </MainLayout>
     );
   }

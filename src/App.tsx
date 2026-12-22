@@ -77,6 +77,8 @@ const AdminFaculty = lazy(() => import("./pages/admin/Faculty"));
 const BookPreorders = lazy(() => import("./pages/admin/BookPreorders"));
 const NewsletterSubscribers = lazy(() => import("./pages/admin/NewsletterSubscribers"));
 const ProgrammeLearners = lazy(() => import("./pages/admin/ProgrammeLearners"));
+const BankTransfers = lazy(() => import("./pages/admin/BankTransfers"));
+const FeedbackAdmin = lazy(() => import("./pages/admin/Feedback"));
 const ProgrammeModules = lazy(() => import("./pages/admin/ProgrammeModules"));
 
 const queryClient = new QueryClient({
@@ -271,6 +273,8 @@ const App = () => (
                       }
                     />
                     <Route path="programme-learners" element={<ProgrammeLearners />} />
+                    <Route path="bank-transfers" element={<BankTransfers />} />
+                    <Route path="feedback" element={<FeedbackAdmin />} />
                     <Route path="programme-modules" element={<ProgrammeModules />} />
                     <Route
                       path="book-preorders"

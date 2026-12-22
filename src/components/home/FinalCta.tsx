@@ -23,9 +23,6 @@ const FinalCta = () => {
             Start the free class
           </Link>
         </div>
-        <p className="mt-6 text-[15px] text-white/70">
-          Free webinar on the first Wednesday of every month, 7pm
-        </p>
       </Reveal>
     </section>
   );
