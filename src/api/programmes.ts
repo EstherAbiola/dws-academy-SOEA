@@ -23,7 +23,7 @@ export interface ProgrammeModule {
   thumbnail: string;
   /** Whether the course is published, so learners can open it. */
   published?: boolean;
-  /** Modules 6 and 8 for now: shown as "Coming soon". */
+  /** Modules 6, 7, 8 and 10 for now: shown as "Coming soon". */
   comingSoon?: boolean;
   unlocked: boolean;
   unlocksWithInstalment: number | null;
