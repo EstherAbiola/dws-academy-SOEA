@@ -189,7 +189,7 @@ const PayByTransfer = ({ scope, className = "" }: { scope: TransferScope; classN
       <div className={`rounded-2xl border border-border bg-card p-4 ${className}`}>
         <p className="font-bold">Having trouble paying with Paystack?</p>
         <p className="mt-1 text-[14px] text-muted-foreground">
-          That is okay, you can pay by bank transfer instead. Fill in a short form, and we will show you where to pay.
+          You can pay by bank transfer instead. Fill in a short form and we will show you where to pay.
         </p>
         <Button variant="outline" size="sm" className="mt-3" onClick={() => setOpen(true)}>
           <Landmark className="mr-2 h-4 w-4" /> Pay by bank transfer
