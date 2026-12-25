@@ -10,31 +10,32 @@ import { usePageMeta } from "@/lib/seo";
 import { LEARNER_RANGES, ORG_TYPES, partnersApi, type PartnerEnquiryInput } from "@/api/partners";
 import { errorMessage } from "@/api/programmes";
 
+// Proof points from the SOEA 2027 Toolkit and Prospectus.
 const PROOF = [
-  { value: "17", label: "years of DWS Events behind our teaching" },
+  { value: "60", label: "graduates and counting" },
   { value: "1,000+", label: "event professionals in our community" },
-  { value: "11", label: "programme modules, from foundations to business" },
-  { value: "3", label: "intakes in 2027, online and on the ground" },
+  { value: "800+", label: "vendors trained with Google" },
+  { value: "17", label: "years of DWS Events behind our teaching" },
 ];
 
 const WHO = [
   { title: "Government and agencies", text: "Youth employment, skills and creative-economy programmes." },
-  { title: "NGOs and development partners", text: "Skills-to-income training, with progress and outcome reports." },
-  { title: "Companies and foundations", text: "Sponsored seats and named scholarships from CSR budgets." },
-  { title: "Universities and NYSC", text: "Campus-to-career and corps member skills programmes." },
+  { title: "NGOs and development partners", text: "Skills-to-Income: a 3-month programme for the people you serve, with progress and outcome reports." },
+  { title: "Companies and foundations", text: "Sponsored seats and named scholarships from CSR budgets, and training for hotels, venues and corporate teams." },
+  { title: "Universities and NYSC", text: "Campus to Career: a 6-week programme for students and corps members." },
 ];
 
 const PACKAGES = [
   { name: "Starter", what: "Three online courses", price: "₦90,000" },
   { name: "Hybrid Seat", what: "One three-month intake: live classes, practicals, mentorship", price: "₦350,000" },
   { name: "Professional Year", what: "Twelve months, all three intakes", price: "₦500,000" },
-  { name: "Sponsored cohort (20 to 500+)", what: "A named programme built for your group, with reporting", price: "Quoted" },
+  { name: "Sponsored cohort (from 20 learners)", what: "A named cohort built for your group, with reporting", price: "Quoted" },
 ];
 
 const RECEIVE = [
   "A named scholarship seat or cohort",
   "Progress updates at the start, middle and end",
-  "An outcome report three months after completion",
+  "Outcome surveys of your learners at 3 and 6 months after completion",
   "Recognition at graduation and in our impact report",
 ];
 
@@ -134,6 +135,7 @@ const Partners = () => {
 
           <div>
             <h2 className="text-2xl font-extrabold text-foreground md:text-3xl">Ways to partner</h2>
+            <p className="mt-2 text-muted-foreground">The SOEA Futures Scholarship: sponsor one learner, or a whole cohort.</p>
             <div className="mt-6 overflow-hidden rounded-2xl border border-border bg-card">
               <table className="w-full text-left text-[15px]">
                 <thead className="bg-muted/60 text-[13px] uppercase tracking-wide text-muted-foreground">
@@ -163,35 +165,10 @@ const Partners = () => {
             </p>
           </div>
 
-          <div className="grid gap-6 md:grid-cols-2">
-            <div className="rounded-2xl border border-border bg-card p-6">
-              <h3 className="text-lg font-extrabold text-foreground">What partners receive</h3>
-              <ul className="mt-4 space-y-2.5">
-                {RECEIVE.map((r) => (
-                  <li key={r} className="flex gap-2 text-[15px] text-foreground">
-                    <Check className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" aria-hidden="true" /> {r}
-                  </li>
-                ))}
-              </ul>
-            </div>
-            <div className="rounded-2xl border border-border bg-card p-6">
-              <h3 className="text-lg font-extrabold text-foreground">How it works</h3>
-              <ol className="mt-4 space-y-2.5">
-                {STEPS.map((step, i) => (
-                  <li key={step} className="flex gap-3 text-[15px] text-foreground">
-                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-[13px] font-extrabold text-primary-foreground">
-                      {i + 1}
-                    </span>
-                    {step}
-                  </li>
-                ))}
-              </ol>
-            </div>
-          </div>
         </div>
       </section>
 
-      <section id="enquiry" className="scroll-mt-20 bg-white px-6 py-14 dark:bg-[#0B0B0C] md:py-20">
+      <section id="enquiry" className="scroll-mt-20 bg-white px-6 py-12 dark:bg-[#0B0B0C] md:py-16">
         <div className="mx-auto max-w-2xl">
           <h2 className="text-2xl font-extrabold text-foreground md:text-3xl">Start a partnership</h2>
           <p className="mt-2 text-muted-foreground">Tell us about your organisation. Every field is required.</p>
@@ -249,6 +226,35 @@ const Partners = () => {
               </Button>
             </form>
           )}
+        </div>
+      </section>
+      <section className="bg-[#F7F6F3] px-6 py-14 dark:bg-[#0F0F10] md:py-20">
+        <div className="mx-auto max-w-[1180px]">
+          <div className="grid gap-6 md:grid-cols-2">
+            <div className="rounded-2xl border border-border bg-card p-6">
+              <h3 className="text-lg font-extrabold text-foreground">What partners receive</h3>
+              <ul className="mt-4 space-y-2.5">
+                {RECEIVE.map((r) => (
+                  <li key={r} className="flex gap-2 text-[15px] text-foreground">
+                    <Check className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" aria-hidden="true" /> {r}
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="rounded-2xl border border-border bg-card p-6">
+              <h3 className="text-lg font-extrabold text-foreground">How it works</h3>
+              <ol className="mt-4 space-y-2.5">
+                {STEPS.map((step, i) => (
+                  <li key={step} className="flex gap-3 text-[15px] text-foreground">
+                    <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary text-[13px] font-extrabold text-primary-foreground">
+                      {i + 1}
+                    </span>
+                    {step}
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
         </div>
       </section>
     </MainLayout>
