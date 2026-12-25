@@ -271,10 +271,6 @@ const CourseLearning = () => {
     }
   }, [completeLesson, completeModule, toast]);
 
-  useEffect(() => {
-    if (!currentLesson) return;
-  }, [currentLessonId]);
-
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
   useEffect(() => {
