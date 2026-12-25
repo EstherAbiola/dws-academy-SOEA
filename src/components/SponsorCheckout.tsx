@@ -46,7 +46,10 @@ const SponsorCheckout = () => {
   const pack = packages.find((p) => p.key === key) ?? packages[0];
   const total = pack.price * seats;
   const setSeatCount = (n: number) => setSeats(Math.max(1, Math.min(maxSeats, Math.round(n) || 1)));
-  const set = (k: keyof typeof form, v: string) => setForm((f) => ({ ...f, [k]: v }));
+  const set = (k: keyof typeof form, v: string) => {
+    setForm((f) => ({ ...f, [k]: v }));
+    setError("");
+  };
 
   const check = () => {
     if (Object.values(form).some((v) => !v.trim())) {
