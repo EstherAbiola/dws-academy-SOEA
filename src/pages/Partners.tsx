@@ -61,7 +61,7 @@ const Partners = () => {
   usePageMeta({
     title: "Partner with School of Events Africa: Sponsor Event Training",
     description:
-      "Sponsor learners or run an event planning training programme with School of Events Africa, for 20 to 500+ people. For government, NGOs, companies and universities.",
+      "Sponsor learners or run an event planning training programme with School of Events Africa, from one learner to more than 500. For government, NGOs, companies and universities.",
     path: "/partners",
   });
   const [params, setParams] = useSearchParams();
@@ -117,7 +117,7 @@ const Partners = () => {
           </h1>
           <p className="mt-5 max-w-2xl text-[17px] leading-relaxed text-zinc-300">
             For government agencies, NGOs, development partners and companies. Sponsor learners or run a
-            training programme with us, from 20 to 500+ people.
+            training programme with us, from one learner to more than 500.
           </p>
           <a
             href="#sponsor"
