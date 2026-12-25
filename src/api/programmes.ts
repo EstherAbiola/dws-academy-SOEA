@@ -67,6 +67,8 @@ export interface ProgrammeSummary {
   certificate?: {
     eligible: boolean;
     modulesDone: number;
+    /** Finished courses still waiting for the compulsory review. */
+    reviewsMissing?: { courseId: string; title: string }[];
     modulesTotal: number;
     certificate: ProgrammeCertificate | null;
   };

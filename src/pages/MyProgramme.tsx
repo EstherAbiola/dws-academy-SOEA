@@ -356,6 +356,22 @@ function ProgrammeCard({ summary, onPay, paying, onReload }: {
                     Get my programme certificate
                   </Link>
                 </>
+              ) : cert.modulesDone >= cert.modulesTotal && cert.reviewsMissing?.length ? (
+                <>
+                  <p className="mt-2 text-[14.5px] text-muted-foreground">
+                    You have finished every module. Share your review on these courses to get your programme
+                    certificate:
+                  </p>
+                  <ul className="mt-2 space-y-1.5">
+                    {cert.reviewsMissing.map((c) => (
+                      <li key={c.courseId}>
+                        <Link to={`/certificate/${c.courseId}`} className="text-[14.5px] font-semibold text-foreground underline">
+                          {c.title}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </>
               ) : (
                 <p className="mt-2 text-[14.5px] text-muted-foreground">
                   Finish all {cert.modulesTotal} modules to get your certificate for the whole programme. You have
