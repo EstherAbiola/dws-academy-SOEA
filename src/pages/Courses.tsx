@@ -231,8 +231,8 @@ const Courses = () => {
                 onChange={(e) => setQuery(e.target.value)}
               />
             </div>
-            <Button type="submit">
-              <SlidersHorizontal className="h-4 w-4 md:mr-2" />
+            <Button type="submit" aria-label="Search">
+              <Search className="h-4 w-4 md:mr-2" aria-hidden="true" />
               <span className="hidden md:inline">Search</span>
             </Button>
           </form>
