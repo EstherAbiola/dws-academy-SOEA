@@ -4,16 +4,19 @@ export interface CouponCheck {
   valid: boolean;
   gives: string;
   sponsor: string;
-  appliesTo: "programme" | "course";
+  appliesTo: "programme" | "course" | "starter";
   programmeSlug: string | null;
   courseId: string | null;
+  /** Starter codes: how many courses each person picks, and from which. */
+  courseChoices?: number;
+  courses?: { id: string; title: string }[];
 }
 
 export interface AdminCoupon {
   id: string;
   code: string;
   sponsor: string;
-  appliesTo: "programme" | "course";
+  appliesTo: "programme" | "course" | "starter";
   programmeSlug: string | null;
   courseId: string | null;
   seats: number;
@@ -27,8 +30,8 @@ export interface AdminCoupon {
 
 export const couponsApi = {
   check: (code: string): Promise<CouponCheck> => api.post("/api/coupons/check", { code }).then((r) => r.data),
-  redeem: (code: string, phone = ""): Promise<{ message: string; redirect: string }> =>
-    api.post("/api/coupons/redeem", { code, phone }).then((r) => r.data),
+  redeem: (code: string, courseIds: string[] = []): Promise<{ message: string; redirect: string }> =>
+    api.post("/api/coupons/redeem", { code, courseIds }).then((r) => r.data),
   admin: (): Promise<{
     coupons: AdminCoupon[];
     programmes: { slug: string; name: string }[];
@@ -37,7 +40,7 @@ export const couponsApi = {
   create: (input: {
     code?: string;
     sponsor: string;
-    appliesTo: "programme" | "course";
+    appliesTo: "programme" | "course" | "starter";
     programmeSlug?: string;
     courseId?: string;
     seats: number;

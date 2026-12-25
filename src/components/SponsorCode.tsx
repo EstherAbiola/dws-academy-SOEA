@@ -24,8 +24,16 @@ const SponsorCode = ({ className = "" }: { className?: string }) => {
   const [code, setCode] = useState(params.get("code") ?? "");
   const [checked, setChecked] = useState<CouponCheck | null>(null);
   const [busy, setBusy] = useState(false);
+  const [picked, setPicked] = useState<string[]>([]);
 
-  useEffect(() => setChecked(null), [code]);
+  useEffect(() => {
+    setChecked(null);
+    setPicked([]);
+  }, [code]);
+
+  const need = checked?.appliesTo === "starter" ? checked.courseChoices ?? 3 : 0;
+  const toggle = (id: string) =>
+    setPicked((list) => (list.includes(id) ? list.filter((x) => x !== id) : list.length < need ? [...list, id] : list));
 
   const check = async () => {
     setBusy(true);
@@ -46,7 +54,7 @@ const SponsorCode = ({ className = "" }: { className?: string }) => {
     }
     setBusy(true);
     try {
-      const res = await couponsApi.redeem(code);
+      const res = await couponsApi.redeem(code, picked);
       toast.success(res.message);
       await refreshFromServer().catch(() => undefined);
       navigate(res.redirect);
@@ -93,7 +101,28 @@ const SponsorCode = ({ className = "" }: { className?: string }) => {
         <div role="status" className="mt-3 rounded-xl bg-green-50 p-3 text-[14px] text-green-950">
           This code gives you a free place on <strong>{checked.gives}</strong>
           {checked.sponsor ? `, from ${checked.sponsor}` : ""}.
-          <Button onClick={use} disabled={busy} className="mt-3 w-full rounded-full font-bold">
+          {need > 0 && isAuthenticated && (
+            <fieldset className="mt-3">
+              <legend className="font-semibold">
+                Choose {need} courses ({picked.length} of {need} chosen)
+              </legend>
+              <div className="mt-2 grid gap-1.5">
+                {(checked.courses ?? []).map((c) => (
+                  <label key={c.id} className="flex items-start gap-2 rounded-lg bg-white/70 px-2 py-1.5">
+                    <input
+                      type="checkbox"
+                      className="mt-1 accent-[#F4B400]"
+                      checked={picked.includes(c.id)}
+                      disabled={!picked.includes(c.id) && picked.length >= need}
+                      onChange={() => toggle(c.id)}
+                    />
+                    <span>{c.title}</span>
+                  </label>
+                ))}
+              </div>
+            </fieldset>
+          )}
+          <Button onClick={use} disabled={busy || (isAuthenticated && need > 0 && picked.length !== need)} className="mt-3 w-full rounded-full font-bold">
             {busy ? "Joining…" : isAuthenticated ? "Use my code" : "Create my account to use it"}
           </Button>
         </div>

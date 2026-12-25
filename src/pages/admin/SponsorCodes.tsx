@@ -24,7 +24,7 @@ type Data = Awaited<ReturnType<typeof couponsApi.admin>>;
 const empty = {
   code: "",
   sponsor: "",
-  appliesTo: "programme" as "programme" | "course",
+  appliesTo: "programme" as "programme" | "course" | "starter",
   programmeSlug: "hybrid-3-month",
   courseId: "",
   seats: "20",
@@ -89,10 +89,12 @@ const SponsorCodes = () => {
   };
 
   const copy = (c: AdminCoupon) => {
-    const what = c.appliesTo === "programme"
+    const what = c.appliesTo === "starter"
+      ? "3 online courses of your choice"
+      : c.appliesTo === "programme"
       ? data?.programmes.find((p) => p.slug === c.programmeSlug)?.name
       : data?.courses.find((x) => x.id === c.courseId)?.title;
-    const text = `Your sponsored place at School of Events Africa${c.sponsor ? `, from ${c.sponsor}` : ""}: go to schoolofeventsafrica.com/${c.appliesTo === "programme" ? "join" : "courses"}, choose "Have a sponsor code?" and enter ${c.code}${what ? ` to join ${what}` : ""} for free.`;
+    const text = `Your sponsored place at School of Events Africa${c.sponsor ? `, from ${c.sponsor}` : ""}: go to schoolofeventsafrica.com/${c.appliesTo === "programme" ? "join" : "courses"}?code=${c.code}, create your account and use the code ${c.code}${what ? ` to join ${what}` : ""} for free.`;
     navigator.clipboard?.writeText(text).then(
       () => toast.success("Message copied. Paste it to the sponsor."),
       () => toast.error("Couldn't copy"),
@@ -122,7 +124,9 @@ const SponsorCodes = () => {
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {data.coupons.map((c) => {
-            const what = c.appliesTo === "programme"
+            const what = c.appliesTo === "starter"
+              ? "Starter: any 3 courses"
+              : c.appliesTo === "programme"
               ? data.programmes.find((p) => p.slug === c.programmeSlug)?.name
               : data.courses.find((x) => x.id === c.courseId)?.title;
             const expired = c.expiresAt && new Date(c.expiresAt).getTime() < Date.now();
@@ -199,6 +203,7 @@ const SponsorCodes = () => {
               <Label htmlFor="sc-what">What it opens</Label>
               <select id="sc-what" className={selectClass} value={form.appliesTo} onChange={(e) => set("appliesTo", e.target.value)}>
                 <option value="programme">A hybrid programme</option>
+                <option value="starter">Starter: any 3 courses they choose</option>
                 <option value="course">One course</option>
               </select>
             </div>
@@ -211,6 +216,8 @@ const SponsorCodes = () => {
                   ))}
                 </select>
               </div>
+            ) : form.appliesTo === "starter" ? (
+              <p className="text-sm text-muted-foreground">Each person chooses any 3 paid online courses when they use the code.</p>
             ) : (
               <div className="grid gap-1.5">
                 <Label htmlFor="sc-course">Course</Label>

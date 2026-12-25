@@ -7,6 +7,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { usePageMeta } from "@/lib/seo";
+import SponsorCheckout from "@/components/SponsorCheckout";
+import { sponsorshipsApi } from "@/api/sponsorships";
+import { useSearchParams } from "react-router-dom";
+import { useEffect } from "react";
 import { LEARNER_RANGES, ORG_TYPES, partnersApi, type PartnerEnquiryInput } from "@/api/partners";
 import { errorMessage } from "@/api/programmes";
 
@@ -25,12 +29,6 @@ const WHO = [
   { title: "Universities and NYSC", text: "Campus to Career: a 6-week programme for students and corps members." },
 ];
 
-const PACKAGES = [
-  { name: "Starter", what: "Three online courses", price: "₦90,000" },
-  { name: "Hybrid Seat", what: "One three-month intake: live classes, practicals, mentorship", price: "₦350,000" },
-  { name: "Professional Year", what: "Twelve months, all three intakes", price: "₦500,000" },
-  { name: "Sponsored cohort (from 20 learners)", what: "A named cohort built for your group, with reporting", price: "Quoted" },
-];
 
 const RECEIVE = [
   "A named scholarship seat or cohort",
@@ -66,6 +64,23 @@ const Partners = () => {
       "Sponsor learners or run an event planning training programme with School of Events Africa, for 20 to 500+ people. For government, NGOs, companies and universities.",
     path: "/partners",
   });
+  const [params, setParams] = useSearchParams();
+  const [paidNote, setPaidNote] = useState("");
+  useEffect(() => {
+    const reference = params.get("sponsorship") || params.get("reference");
+    if (!reference || !params.get("sponsorship")) return;
+    sponsorshipsApi
+      .verify(params.get("sponsorship") as string)
+      .then((r) =>
+        r.status === "paid"
+          ? setPaidNote(
+              `Thank you. Your payment for ${r.seats} ${r.seats === 1 ? "place" : "places"} is confirmed. We have emailed your sponsor code to ${r.email}. Our team will also reach out to you.`,
+            )
+          : setPaidNote("We are still waiting for Paystack to confirm your payment. Your sponsor code will come by email as soon as it does."),
+      )
+      .catch(() => setPaidNote("We could not confirm that payment yet. If you were charged, your sponsor code will come by email shortly."))
+      .finally(() => setParams({}, { replace: true }));
+  }, [params, setParams]);
   const [form, setForm] = useState(empty);
   const [sending, setSending] = useState(false);
   const [done, setDone] = useState("");
@@ -89,6 +104,11 @@ const Partners = () => {
 
   return (
     <MainLayout>
+      {paidNote && (
+        <div role="status" className="bg-green-50 px-6 py-5 text-green-950">
+          <p className="mx-auto max-w-[1180px] font-semibold">{paidNote}</p>
+        </div>
+      )}
       <section className="bg-[#0B0B0C] px-6 py-16 text-white md:py-24">
         <div className="mx-auto max-w-[1180px]">
           <span className="text-[12px] font-extrabold uppercase tracking-[0.14em] text-primary">Partner with us</span>
@@ -100,10 +120,10 @@ const Partners = () => {
             training programme with us, from 20 to 500+ people.
           </p>
           <a
-            href="#enquiry"
+            href="#sponsor"
             className="mt-8 inline-block rounded-full bg-primary px-6 py-3 font-bold text-primary-foreground"
           >
-            Talk to us
+            Sponsor places now
           </a>
           <dl className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {PROOF.map((p) => (
@@ -134,31 +154,12 @@ const Partners = () => {
           </div>
 
           <div>
-            <h2 className="text-2xl font-extrabold text-foreground md:text-3xl">Ways to partner</h2>
-            <p className="mt-2 text-muted-foreground">The SOEA Futures Scholarship: sponsor one learner, or a whole cohort.</p>
-            <div className="mt-6 overflow-hidden rounded-2xl border border-border bg-card">
-              <table className="w-full text-left text-[15px]">
-                <thead className="bg-muted/60 text-[13px] uppercase tracking-wide text-muted-foreground">
-                  <tr>
-                    <th scope="col" className="px-5 py-3">Package</th>
-                    <th scope="col" className="hidden px-5 py-3 sm:table-cell">What it covers</th>
-                    <th scope="col" className="px-5 py-3 text-right">Per learner</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {PACKAGES.map((p) => (
-                    <tr key={p.name} className="border-t border-border">
-                      <td className="px-5 py-4">
-                        <span className="font-bold text-foreground">{p.name}</span>
-                        <span className="mt-0.5 block text-[13px] text-muted-foreground sm:hidden">{p.what}</span>
-                      </td>
-                      <td className="hidden px-5 py-4 text-muted-foreground sm:table-cell">{p.what}</td>
-                      <td className="px-5 py-4 text-right font-extrabold text-foreground">{p.price}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <h2 id="sponsor" className="scroll-mt-24 text-2xl font-extrabold text-foreground md:text-3xl">Sponsor places now</h2>
+            <p className="mt-2 text-muted-foreground">
+              The SOEA Futures Scholarship: choose a package and how many people, and pay. You get a sponsor code straight
+              away to share with the people you are sponsoring.
+            </p>
+            <SponsorCheckout />
             <p className="mt-3 text-[13.5px] text-muted-foreground">
               Learners who would like a sponsored place: sponsored places depend on our partnerships. Write to us
               through the Contact page, and we will reach out when a partnership opens places.
@@ -170,8 +171,11 @@ const Partners = () => {
 
       <section id="enquiry" className="scroll-mt-20 bg-white px-6 py-12 dark:bg-[#0B0B0C] md:py-16">
         <div className="mx-auto max-w-2xl">
-          <h2 className="text-2xl font-extrabold text-foreground md:text-3xl">Start a partnership</h2>
-          <p className="mt-2 text-muted-foreground">Tell us about your organisation. Every field is required.</p>
+          <h2 className="text-2xl font-extrabold text-foreground md:text-3xl">Need something bigger or custom? Talk to us</h2>
+          <p className="mt-2 text-muted-foreground">
+            For a cohort built for your group, a government or NGO programme, or training for your team. Every field is
+            required.
+          </p>
           {done ? (
             <div role="status" className="mt-8 rounded-2xl border border-green-300 bg-green-50 p-6 text-green-950">
               <p className="font-bold">Thank you.</p>
