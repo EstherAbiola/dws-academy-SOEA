@@ -90,6 +90,10 @@ const FeedbackForm = ({
         <p className="mt-2 text-muted-foreground">
           It takes about two minutes. Your certificate is ready as soon as you send it.
         </p>
+        <p className="mt-2 text-sm text-muted-foreground">
+          Your star rating and your answer to the first question may appear on the course page with your first name
+          and initial, to help others choose. Your other answers stay private with our team.
+        </p>
       </div>
 
       <fieldset>
