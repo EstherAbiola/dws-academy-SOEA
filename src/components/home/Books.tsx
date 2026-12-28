@@ -8,7 +8,7 @@ const Books = () => {
         <div className="mx-auto flex max-w-[1040px] flex-col items-center gap-10 md:flex-row md:gap-14">
           <Link to="/books/money-on-the-table" className="shrink-0">
             <img
-              src="/money-on-the-table-cover.png"
+              src="/money-on-the-table-cover.jpg"
               alt="Money on the Table book cover"
               className="w-[220px] rounded-xl shadow-[0_24px_50px_rgba(0,0,0,0.18)] transition-transform hover:-translate-y-1 md:w-[260px]"
             />

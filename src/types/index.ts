@@ -30,6 +30,18 @@ export interface Course {
   price?: number;
   currency?: string;
   hasAccess?: boolean;
+  /** The facilitator chosen in the admin (a faculty member), or null. */
+  facilitator?: Facilitator | null;
+  facultyId?: string | null;
+}
+
+export interface Facilitator {
+  id: string;
+  name: string;
+  jobTitle: string;
+  company: string;
+  bio: string;
+  avatar: string;
 }
 
 export interface Instructor {

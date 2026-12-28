@@ -21,6 +21,7 @@ import {
   BookOpen,
   CreditCard,
   Lock,
+  PlayCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -295,7 +296,6 @@ const CourseDetail = () => {
   // Lessons in the module's plan that are not on the system yet, listed after the uploaded ones.
   const upcomingLessons = info ? info.lessons.slice(totalLessons) : [];
   const isFreeClass = isFreeClassTitle(course.title);
-  const isPaidEventpreneur = !isFreeClass && /eventpreneur/i.test(course.title);
 
   return (
     <MainLayout>
@@ -328,14 +328,29 @@ const CourseDetail = () => {
                   {avgRating} ({plural(totalReviews, "review")})
                 </span>
               )}
-              <span>Taught by {SOEA_INSTRUCTOR.name}</span>
+              <span>Taught by {course.facilitator?.name || SOEA_INSTRUCTOR.name}</span>
             </div>
-            {isPaidEventpreneur && !enrolled && (
+            {!enrolled && !isFreeClassTitle(course.title) && (
               <Link
                 to="/free-class"
-                className="inline-block rounded-full bg-primary px-4 py-1.5 text-sm font-bold text-primary-foreground hover:bg-primary/90"
+                className="group flex max-w-md items-center gap-4 overflow-hidden rounded-2xl border border-border bg-card p-2 pr-4"
               >
-                Try Lesson 1 free
+                <span className="relative h-20 w-32 flex-none overflow-hidden rounded-xl bg-[#0B0B0C]">
+                  <img
+                    src="/realistic_event_training.jpg"
+                    alt=""
+                    loading="lazy"
+                    className="h-full w-full object-cover opacity-75 transition-opacity group-hover:opacity-90"
+                  />
+                  <span className="absolute left-1/2 top-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-primary">
+                    <PlayCircle className="h-5 w-5 text-primary-foreground" aria-hidden="true" />
+                  </span>
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-xs font-extrabold uppercase tracking-wide text-amber-700 dark:text-primary">Free class</span>
+                  <span className="block font-bold text-foreground">The Eventpreneur, Lesson 1</span>
+                  <span className="block text-sm text-muted-foreground">Watch it free before you pay, to see how we teach.</span>
+                </span>
               </Link>
             )}
             {isFreeClass && !enrolled && (
@@ -635,14 +650,21 @@ const CourseDetail = () => {
         <div className="space-y-6">
           <Card>
             <CardContent className="space-y-3 p-6 text-center">
+              {course.facilitator && (
+                <p className="text-xs font-extrabold uppercase tracking-wide text-amber-700 dark:text-primary">Your facilitator</p>
+              )}
               <img
-                src={SOEA_INSTRUCTOR.avatar}
+                src={course.facilitator?.avatar || SOEA_INSTRUCTOR.avatar}
                 alt=""
                 className="mx-auto h-20 w-20 rounded-full border border-border bg-white object-cover"
               />
-              <h3 className="font-bold">{SOEA_INSTRUCTOR.name}</h3>
-              <p className="text-sm font-semibold text-amber-700 dark:text-primary">{SOEA_INSTRUCTOR.title}</p>
-              <p className="text-sm text-muted-foreground">{SOEA_INSTRUCTOR.bio}</p>
+              <h3 className="font-bold">{course.facilitator?.name || SOEA_INSTRUCTOR.name}</h3>
+              <p className="text-sm font-semibold text-amber-700 dark:text-primary">
+                {course.facilitator
+                  ? [course.facilitator.jobTitle, course.facilitator.company].filter(Boolean).join(", ")
+                  : SOEA_INSTRUCTOR.title}
+              </p>
+              <p className="text-sm text-muted-foreground">{course.facilitator?.bio || SOEA_INSTRUCTOR.bio}</p>
             </CardContent>
           </Card>
           {info && (

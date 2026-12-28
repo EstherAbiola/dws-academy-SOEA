@@ -168,6 +168,9 @@ const Courses = () => {
               Self-paced video lessons, a quiz for each course and a certificate when you finish. Start free, or take
               every course with the Hybrid Programme.
             </p>
+            <Link to="/course-finder" className="self-start text-[15px] font-bold text-primary underline underline-offset-4">
+              Not sure where to start? Take the 1-minute course finder →
+            </Link>
             <form
               role="search"
               onSubmit={(e) => {

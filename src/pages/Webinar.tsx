@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { webinarApi, type WebinarPublic } from "@/api/webinar";
 import { errorMessage } from "@/api/programmes";
+import { trackEvent } from "@/lib/analytics";
 
 const FALLBACK: WebinarPublic = { title: "Talent or Training?", date: "", time: "", host: "", open: true };
 
@@ -30,6 +31,7 @@ const Webinar = () => {
     try {
       const res = await webinarApi.register(form);
       setDone(res.message);
+      trackEvent("Lead", { content_name: "Webinar" });
     } catch (err) {
       toast.error(errorMessage(err, "Couldn't register you. Please try again."));
     } finally {

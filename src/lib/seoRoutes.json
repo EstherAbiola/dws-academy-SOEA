@@ -62,6 +62,10 @@
     "/faculty/media-and-content-creation": {
       "title": "Media & Content Creation Faculty: Event Photography and Content | SOEA",
       "description": "Documenting, marketing and storytelling for the modern event brand, with the Media & Content Creation faculty at School of Events Africa."
+    },
+    "/course-finder": {
+      "title": "Which Course Is Right for Me? | School of Events Africa",
+      "description": "Answer 5 quick questions and find the School of Events Africa hybrid programme that fits where you are in events, what you want next and your budget."
     }
   },
   "faq": [

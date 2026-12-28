@@ -135,6 +135,10 @@ function ModuleCard({ module }: { module: ProgrammeModule }) {
           <>
             <PauseCircle className="h-4 w-4" aria-hidden="true" /> Paused until your payment is in
           </>
+        ) : locked && module.opensAtAmount ? (
+          <>
+            <Lock className="h-4 w-4" aria-hidden="true" /> Opens at {naira(module.opensAtAmount)} paid
+          </>
         ) : locked ? (
           <>
             <Lock className="h-4 w-4" aria-hidden="true" /> Unlocks with instalment{" "}
@@ -171,6 +175,9 @@ function ProgrammeCard({ summary, onPay, paying, onReload }: {
   const progress = Math.min(100, Math.round((summary.amountPaid / summary.programme.price) * 100));
   const owing = summary.balance > 0;
   const paused = summary.status === "paused";
+  // Learners the team manages pay the team directly: no pay button and no due dates.
+  const managed = Boolean(summary.manualBilling);
+  const openCount = summary.modules.filter((m) => m.unlocked).length;
 
   return (
     <div className="space-y-8">
@@ -213,10 +220,12 @@ function ProgrammeCard({ summary, onPay, paying, onReload }: {
             <h2 className="text-xl font-extrabold text-foreground">Your payments</h2>
             <p className="mt-1 text-[15px] text-muted-foreground">
               {naira(summary.amountPaid)} of {naira(summary.programme.price)} paid
-              {owing && summary.nextDueAt ? ` · next due ${shortDate(summary.nextDueAt)}` : ""}
+              {managed
+                ? ` · ${openCount === 11 ? "all" : openCount} ${openCount === 1 ? "module" : "modules"} open`
+                : owing && summary.nextDueAt ? ` · next due ${shortDate(summary.nextDueAt)}` : ""}
             </p>
           </div>
-          {owing && (
+          {owing && !managed && (
             <div className="flex flex-wrap gap-2">
               <Button onClick={() => onPay("next")} disabled={paying} className="rounded-full font-bold">
                 Pay {naira(summary.nextAmountDue)} now
@@ -238,7 +247,27 @@ function ProgrammeCard({ summary, onPay, paying, onReload }: {
         <div className="mt-5 h-2.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
           <div className="h-full bg-primary" style={{ width: `${progress}%` }} />
         </div>
-        {summary.paymentMode === "instalment" && summary.status !== "paid" && (
+        {managed && owing && (
+          <div className="mt-5 space-y-2 text-[15px]">
+            {summary.nextModule && (
+              <p className="rounded-xl bg-amber-50 p-4 text-amber-950 dark:bg-amber-950/20 dark:text-amber-100">
+                <strong>Module {summary.nextModule.number}</strong> opens when you reach{" "}
+                <strong>{naira(summary.nextModule.atAmount)}</strong> paid.
+                {summary.unlockMode === "amount" && summary.modulePrice
+                  ? ` Each ${naira(summary.modulePrice)} paid opens the next module.`
+                  : ""}
+              </p>
+            )}
+            <p className="text-muted-foreground">
+              Your payments are arranged with the SOEA team. Questions? Message us on WhatsApp on{" "}
+              <a href="https://wa.me/2349039483245" className="font-semibold text-foreground underline underline-offset-2">
+                0903 948 3245
+              </a>
+              .
+            </p>
+          </div>
+        )}
+        {!managed && summary.paymentMode === "instalment" && summary.status !== "paid" && (
           <div className="mt-5 grid gap-3 sm:grid-cols-3">
             {summary.schedule.map((s) => (
               <div
@@ -262,7 +291,7 @@ function ProgrammeCard({ summary, onPay, paying, onReload }: {
             ))}
           </div>
         )}
-        {summary.paymentMode === "instalment" && owing && (
+        {!managed && summary.paymentMode === "instalment" && owing && (
           <p className="mt-4 text-[13.5px] text-muted-foreground">
             If you're paying monthly by card, Paystack charges each instalment automatically.
             You can also pay it here with a card, bank transfer or USSD. Lessons pause{" "}

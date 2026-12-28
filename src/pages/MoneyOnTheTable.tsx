@@ -67,7 +67,7 @@ const MoneyOnTheTable = () => {
               </div>
             </div>
             <img
-              src="/money-on-the-table-cover.png"
+              src="/money-on-the-table-cover.jpg"
               alt="Money on the Table book cover"
               className="mx-auto w-[240px] min-w-0 rounded-lg shadow-[0_30px_60px_rgba(0,0,0,0.28)] md:mx-0 md:w-[300px]"
             />

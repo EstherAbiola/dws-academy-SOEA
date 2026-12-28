@@ -87,6 +87,17 @@ const mapBackendCourse = (c: BackendJson): Course => {
       str(c.thumbnail) ||
       "https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=600&h=400&fit=crop",
     introVideoUrl: str(c.introVideoUrl),
+    facultyId: str(c.facultyId) || null,
+    facilitator: c.facilitator && typeof c.facilitator === "object"
+      ? {
+          id: str(obj(c.facilitator).id),
+          name: str(obj(c.facilitator).name),
+          jobTitle: str(obj(c.facilitator).jobTitle),
+          company: str(obj(c.facilitator).company),
+          bio: str(obj(c.facilitator).bio),
+          avatar: str(obj(c.facilitator).avatar),
+        }
+      : null,
     instructor: {
       id: str(instructor.id) || str(c.createdBy, "instructor"),
       name: str(instructor.name, "School of Events Africa Instructor"),

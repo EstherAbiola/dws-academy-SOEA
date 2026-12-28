@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, Download, Loader2 } from "lucide-react";
+import CertificateShare from "@/components/certificate/CertificateShare";
 import MainLayout from "@/components/layouts/MainLayout";
 import { Button } from "@/components/ui/button";
 import Certificate from "@/components/certificate/Certificate";
@@ -97,6 +98,12 @@ const ProgrammeCertificatePage = () => {
             </Button>
           </div>
         </div>
+        <CertificateShare
+          name={certificate.programmeName}
+          certificateId={certificate.certificateId}
+          issuedAt={certificate.issuedAt}
+          verifyUrl={`${window.location.origin}/verify-certificate/${certificate.certificateId}`}
+        />
         <div ref={boxRef} className="w-full rounded-lg border bg-muted/30 p-3 sm:p-6">
           <div className="mx-auto overflow-hidden" style={{ width: CERT_WIDTH * scale, height: CERT_HEIGHT * scale }}>
             <div data-cert-scale style={{ width: CERT_WIDTH, transform: `scale(${scale})`, transformOrigin: "top left" }}>

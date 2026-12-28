@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { errorMessage } from "@/lib/utils";
-import { useParams, useNavigate } from "react-router-dom";
+import { Link, useParams, useNavigate } from "react-router-dom";
 import { coursesApi } from "@/api/courses";
 import { modulesApi } from "@/api/modules";
 import { lessonsApi } from "@/api/lessons";
@@ -24,6 +24,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { ConfirmDialog } from "@/components/shared/ConfirmDialog";
+import { facultyApi, type Faculty } from "@/api/faculty";
 import {
   ArrowLeft,
   Plus,
@@ -889,6 +890,71 @@ const ModuleCard = ({
   );
 };
 
+// ── Facilitator (Esther, 28 December 2026) ───────────────────────────────────
+// Shown on the course page as "Your facilitator". Picks from the Faculty list.
+const FacilitatorCard = ({ course, onSaved }: { course: Course; onSaved: (c: Course) => void }) => {
+  const [faculty, setFaculty] = useState<Faculty[] | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    facultyApi
+      .getAll(true)
+      .then(setFaculty)
+      .catch(() => setFaculty([]));
+  }, []);
+
+  const save = async (value: string) => {
+    setSaving(true);
+    try {
+      const updated = await coursesApi.update(course.id, { facultyId: value || null });
+      onSaved({ ...course, facultyId: updated.facultyId ?? (value || null) });
+      toast.success(value ? "Facilitator saved" : "Facilitator removed");
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, "Could not save the facilitator"));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const chosen = faculty?.find((f) => f.id === course.facultyId);
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-base">Facilitator</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        <p className="text-sm text-muted-foreground">
+          Shown on the course page as "Your facilitator", with their photo, title and short bio from the{" "}
+          <Link to="/dashboard/faculty" className="font-semibold underline underline-offset-2">Faculty</Link> page.
+          With no facilitator chosen, the page shows "School of Events Africa Instructor".
+        </p>
+        <select
+          aria-label="Facilitator"
+          className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm"
+          value={course.facultyId ?? ""}
+          disabled={saving || faculty === null}
+          onChange={(e) => save(e.target.value)}
+        >
+          <option value="">No facilitator (show the general SOEA card)</option>
+          {(faculty ?? []).map((f) => (
+            <option key={f.id} value={f.id}>
+              {f.name}
+              {f.jobTitle ? ` · ${f.jobTitle}` : ""}
+              {f.isActive ? "" : " (hidden)"}
+            </option>
+          ))}
+        </select>
+        {chosen && !chosen.isActive && (
+          <p className="text-sm text-orange-700">This faculty member is hidden, so the course page shows the general card until you show them again.</p>
+        )}
+        {chosen && chosen.isActive && !chosen.shortDescription && (
+          <p className="text-sm text-muted-foreground">Tip: add a short bio for {chosen.name} on the Faculty page.</p>
+        )}
+      </CardContent>
+    </Card>
+  );
+};
+
 // ── Main CourseBuilder page ───────────────────────────────────────────────────
 const CourseBuilder = () => {
   const { id } = useParams<{ id: string }>();
@@ -1010,6 +1076,8 @@ const CourseBuilder = () => {
           {course.status}
         </Badge>
       </div>
+
+      <FacilitatorCard course={course} onSaved={setCourse} />
 
       {/* Intro video */}
       <Card>

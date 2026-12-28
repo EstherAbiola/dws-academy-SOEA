@@ -4,6 +4,7 @@ import { superAdminApi, type InstructorSummary } from '@/api/superadmin';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { StatsSkeleton } from '@/components/shared/SkeletonLoader';
 import { useAuthStore } from '@/stores/authStore';
+import WebsiteCountersCard from '@/components/admin/WebsiteCountersCard';
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -110,6 +111,8 @@ const Analytics = () => {
             : 'Real-time analytics for your courses and students'}
         </p>
       </div>
+
+      {(isSuperAdmin || user?.role === 'admin') && <WebsiteCountersCard />}
 
       {/* Summary KPI cards */}
       {stats && (

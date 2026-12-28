@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Download, Loader2, ArrowLeft } from "lucide-react";
+import CertificateShare from "@/components/certificate/CertificateShare";
 import MainLayout from "@/components/layouts/MainLayout";
 import { Button } from "@/components/ui/button";
 import Certificate from "@/components/certificate/Certificate";
@@ -162,6 +163,13 @@ const CertificatePage = () => {
             </Button>
           </div>
         </div>
+
+        <CertificateShare
+          name={certificate.courseName}
+          certificateId={certificate.certificateId}
+          issuedAt={certificate.issuedAt}
+          verifyUrl={verifyUrl}
+        />
 
         <div ref={boxRef} className="w-full rounded-lg border bg-muted/30 p-3 sm:p-6">
           {/* The certificate is a fixed 1123 × 794 design, shrunk to fit narrow screens. */}
