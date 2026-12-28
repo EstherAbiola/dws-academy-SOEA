@@ -8,6 +8,7 @@ import FeedbackForm from "@/components/certificate/FeedbackForm";
 import { feedbackApi } from "@/api/feedback";
 import { errorMessage } from "@/lib/utils";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
+import { coursePath, isCourseId } from "@/lib/courseLink";
 import {
   Star,
   Clock,
@@ -47,12 +48,16 @@ import { isFreeClassTitle, lessonTotal, moduleContentFor, SOEA_INSTRUCTOR } from
 import { plural } from "@/lib/plural";
 
 const CourseDetail = () => {
-  const { id } = useParams<{ id: string }>();
+  // The link holds either the readable name ("the-eventpreneur-free-class") or the
+  // old coded id; everything below uses the course's real id once it has loaded.
+  const { id: linkKey } = useParams<{ id: string }>();
   const [course, setCourse] = useState<Course | null>(null);
+  const id = course?.id ?? (linkKey && isCourseId(linkKey) ? linkKey : undefined);
   usePageMeta(
     course
       ? courseMeta({
           id: course.id,
+          slug: course.slug,
           title: course.title,
           description: course.shortDescription || course.description,
           // Only real uploaded covers, never the stock placeholder.
@@ -87,13 +92,17 @@ const CourseDetail = () => {
   }, [refreshFromServer]);
 
   useEffect(() => {
-    if (id) {
-      api.getCourseById(id).then((c) => {
+    if (linkKey) {
+      api.getCourseById(linkKey).then((c) => {
         setCourse(c || null);
         setLoading(false);
+        // An old coded link: show the readable one in the address bar instead.
+        if (c?.slug && c.slug !== linkKey) {
+          navigate({ pathname: coursePath(c), search: window.location.search, hash: window.location.hash }, { replace: true });
+        }
       });
     }
-  }, [id]);
+  }, [linkKey, navigate]);
 
   // Fetch reviews from backend
   useEffect(() => {
@@ -160,7 +169,7 @@ const CourseDetail = () => {
   const handleEnroll = async () => {
     if (!isAuthenticated) {
       // New visitors sign up first, then come straight back here and start the class.
-      if (id) rememberAfterLogin(`/courses/${id}?start=1`);
+      if (course) rememberAfterLogin(`${coursePath(course)}?start=1`);
       navigate("/signup");
       return;
     }
@@ -265,7 +274,8 @@ const CourseDetail = () => {
   if (loading)
     return (
       <MainLayout>
-        <div className="container py-8 space-y-6">
+        {/* Full height while loading, so the footer does not jump down when the course appears. */}
+        <div className="container min-h-screen py-8 space-y-6">
           <Skeleton className="h-64 rounded-xl" />
           <Skeleton className="h-8 w-96" />
           <Skeleton className="h-4 w-64" />
@@ -337,7 +347,9 @@ const CourseDetail = () => {
               >
                 <span className="relative h-20 w-32 flex-none overflow-hidden rounded-xl bg-[#0B0B0C]">
                   <img
-                    src="/realistic_event_training.jpg"
+                    src="/free-class-thumb.webp"
+                    width={256}
+                    height={160}
                     alt=""
                     loading="lazy"
                     className="h-full w-full object-cover opacity-75 transition-opacity group-hover:opacity-90"
@@ -384,11 +396,11 @@ const CourseDetail = () => {
             ) : (
               <Card className="bg-white dark:bg-[#151517] text-foreground">
                 <CardContent className="p-6 space-y-4">
-                  <h3 className="text-2xl font-bold">
+                  <p className="text-2xl font-bold">
                     {isPaid
                       ? formatPrice(course.price, course.currency)
                       : "Free"}
-                  </h3>
+                  </p>
                   <Button
                     className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-bold border-0 rounded-full"
                     size="lg"

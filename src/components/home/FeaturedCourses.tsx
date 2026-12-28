@@ -6,6 +6,7 @@ import { plural } from "@/lib/plural";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { Course } from "@/types";
 import Reveal from "./Reveal";
+import { coursePath } from "@/lib/courseLink";
 
 /** One cover in the swipeable row: the cover, the title and a short line under it. */
 const FeaturedCourseCard = ({ course }: { course: Course }) => {
@@ -18,7 +19,7 @@ const FeaturedCourseCard = ({ course }: { course: Course }) => {
     .join(" · ");
   return (
     <Link
-      to={`/courses/${course.id}`}
+      to={coursePath(course)}
       data-slide
       className="group w-[78%] max-w-[320px] shrink-0 snap-start sm:w-[300px]"
     >

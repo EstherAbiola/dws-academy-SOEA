@@ -9,6 +9,8 @@ export interface User {
 
 export interface Course {
   id: string;
+  /** The readable part of the course link: /courses/<slug>. */
+  slug?: string;
   title: string;
   description: string;
   shortDescription: string;

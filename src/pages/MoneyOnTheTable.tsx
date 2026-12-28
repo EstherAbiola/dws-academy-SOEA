@@ -67,7 +67,11 @@ const MoneyOnTheTable = () => {
               </div>
             </div>
             <img
-              src="/money-on-the-table-cover.jpg"
+              src="/money-on-the-table-cover-900.webp"
+              srcSet="/money-on-the-table-cover-480.webp 480w, /money-on-the-table-cover-900.webp 900w"
+              sizes="(min-width: 768px) 400px, 80vw"
+              width={900}
+              height={1125}
               alt="Money on the Table book cover"
               className="mx-auto w-[240px] min-w-0 rounded-lg shadow-[0_30px_60px_rgba(0,0,0,0.28)] md:mx-0 md:w-[300px]"
             />

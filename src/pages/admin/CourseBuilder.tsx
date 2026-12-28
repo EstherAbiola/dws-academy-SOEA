@@ -955,6 +955,55 @@ const FacilitatorCard = ({ course, onSaved }: { course: Course; onSaved: (c: Cou
   );
 };
 
+// ── Course link (Esther, 28 December 2026) ───────────────────────────────────
+// The readable end of the course's web address: /courses/<link name>.
+const CourseLinkCard = ({ course, onSaved }: { course: Course; onSaved: (c: Course) => void }) => {
+  const [value, setValue] = useState(course.slug ?? "");
+  const [saving, setSaving] = useState(false);
+  const site = "schoolofeventsafrica.com/courses/";
+
+  const save = async () => {
+    setSaving(true);
+    try {
+      const updated = await coursesApi.update(course.id, { slug: value });
+      onSaved({ ...course, slug: updated.slug ?? course.slug });
+      setValue(updated.slug ?? value);
+      toast.success("Course link saved. Old links still open this course.");
+    } catch (err: unknown) {
+      toast.error(errorMessage(err, "Could not save the course link"));
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="text-base">Course link</CardTitle>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        <p className="text-sm text-muted-foreground">
+          The address people see when you share this course. Use lowercase words joined by hyphens. Links shared
+          before a change keep working.
+        </p>
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-sm text-muted-foreground">{site}</span>
+          <Input
+            aria-label="Course link name"
+            className="max-w-xs"
+            value={value}
+            onChange={(e) => setValue(e.target.value)}
+            placeholder="the-eventpreneur-free-class"
+          />
+          <Button onClick={save} disabled={saving || !value.trim() || value === course.slug} className="font-bold">
+            {saving ? "Saving…" : "Save link"}
+          </Button>
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
+
 // ── Main CourseBuilder page ───────────────────────────────────────────────────
 const CourseBuilder = () => {
   const { id } = useParams<{ id: string }>();
@@ -1077,6 +1126,7 @@ const CourseBuilder = () => {
         </Badge>
       </div>
 
+      <CourseLinkCard course={course} onSaved={setCourse} />
       <FacilitatorCard course={course} onSaved={setCourse} />
 
       {/* Intro video */}

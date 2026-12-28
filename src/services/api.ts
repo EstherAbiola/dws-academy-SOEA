@@ -80,6 +80,7 @@ const mapBackendCourse = (c: BackendJson): Course => {
 
   return {
     id: str(c.id),
+    slug: str(c.slug) || undefined,
     title: str(c.title),
     shortDescription: str(c.description),
     description: str(c.description),

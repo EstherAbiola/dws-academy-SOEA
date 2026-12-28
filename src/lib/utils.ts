@@ -36,3 +36,10 @@ export function errorField(err: unknown, field: string): string | undefined {
   }
   return undefined;
 }
+
+/** "7:00 pm" → "7:00 pm WAT (UTC+1)", so people in other countries know the time zone. */
+export function withTimeZone(time: string | undefined | null): string {
+  const t = String(time || "").trim();
+  if (!t || /\b(WAT|GMT|UTC|BST|EST|EDT|PST|CET|CAT|EAT|Lagos)\b/i.test(t)) return t;
+  return `${t} WAT (UTC+1)`;
+}

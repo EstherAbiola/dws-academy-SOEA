@@ -23,6 +23,8 @@ export interface AdminCourse {
   introVideoUrl?: string;
   /** The faculty member shown as this course's facilitator. */
   facultyId?: string | null;
+  /** The readable part of the course link: /courses/<slug>. */
+  slug?: string | null;
   status: "draft" | "published";
   modules?: AdminModule[];
   instructor?: { id: string; name: string; email: string };

@@ -79,12 +79,18 @@ const MainLayout = ({ children }: { children: React.ReactNode }) => {
 
   return (
     <div className="min-h-screen flex flex-col">
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[100] focus:rounded-full focus:bg-primary focus:px-4 focus:py-2 focus:font-bold focus:text-primary-foreground"
+      >
+        Skip to main content
+      </a>
       <AnnouncementBar />
 
       <header className="sticky top-0 z-50 border-b border-border bg-background/90 backdrop-blur-md">
         <div className="container mx-auto px-4 flex h-20 items-center justify-between gap-4">
-          <Link to="/" className="flex shrink-0 items-center gap-2 md:gap-3 font-bold focus:outline-none">
-            <img src="/school-logo.jpeg" alt="" className="h-10 w-10 rounded-full object-cover md:h-11 md:w-11" />
+          <Link to="/" aria-label="School of Events Africa, home" className="flex shrink-0 items-center gap-2 md:gap-3 font-bold rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary">
+            <img src="/school-logo-192.webp" width={48} height={48} alt="" className="h-10 w-10 rounded-full object-cover md:h-11 md:w-11" />
             <span className="font-bold text-foreground tracking-tight whitespace-nowrap text-lg xl:text-xl hidden sm:block">School of Events Africa</span>
           </Link>
 
@@ -263,13 +269,13 @@ const MainLayout = ({ children }: { children: React.ReactNode }) => {
         )}
       </header>
 
-      <main className="flex-1">{children}</main>
+      <main id="main-content" tabIndex={-1} className="flex-1 focus:outline-none">{children}</main>
 
       <footer className="border-t border-white/10 bg-[#0B0B0C] text-white py-12 md:py-16">
         <div className="container mx-auto px-4 grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-8 md:gap-10">
           <div className="space-y-4 sm:col-span-2 md:col-span-1">
             <div className="flex items-center gap-3 font-bold text-xl">
-              <img src="/school-logo.jpeg" alt="" className="h-10 w-10 rounded-full object-cover" />
+              <img src="/school-logo-192.webp" width={48} height={48} alt="" className="h-10 w-10 rounded-full object-cover" />
               <span className="font-bold text-white tracking-tight">School of Events Africa</span>
             </div>
             <p className="text-sm text-gray-400 leading-relaxed max-w-[260px]">
@@ -279,9 +285,9 @@ const MainLayout = ({ children }: { children: React.ReactNode }) => {
           </div>
 
           <div>
-            <h4 className="font-bold mb-4 text-[13px] text-yellow-400 uppercase tracking-wider">
+            <h2 className="font-bold mb-4 text-[13px] text-yellow-400 uppercase tracking-wider">
               Explore
-            </h4>
+            </h2>
             <ul className="space-y-3 text-sm text-gray-300">
               <li>
                 <Link to="/courses" className="hover:text-yellow-400 transition-colors">
@@ -307,9 +313,9 @@ const MainLayout = ({ children }: { children: React.ReactNode }) => {
           </div>
 
           <div>
-            <h4 className="font-bold mb-4 text-[13px] text-yellow-400 uppercase tracking-wider">
+            <h2 className="font-bold mb-4 text-[13px] text-yellow-400 uppercase tracking-wider">
               Institution
-            </h4>
+            </h2>
             <ul className="space-y-3 text-sm text-gray-300">
               <li>
                 <Link to="/about" className="hover:text-yellow-400 transition-colors">
@@ -355,9 +361,9 @@ const MainLayout = ({ children }: { children: React.ReactNode }) => {
           </div>
 
           <div>
-            <h4 className="font-bold mb-4 text-[13px] text-yellow-400 uppercase tracking-wider">
+            <h2 className="font-bold mb-4 text-[13px] text-yellow-400 uppercase tracking-wider">
               Social
-            </h4>
+            </h2>
             <ul className="space-y-3 text-sm text-gray-300">
               <li>
                 <a href="https://www.instagram.com/schoolofevents?igsh=MWZ5OG91YXM0MGp2eg==" target="_blank" rel="noopener noreferrer" className="hover:text-yellow-400 transition-colors">Instagram</a>
@@ -375,9 +381,9 @@ const MainLayout = ({ children }: { children: React.ReactNode }) => {
           </div>
 
           <div>
-            <h4 className="font-bold mb-4 text-[13px] text-yellow-400 uppercase tracking-wider">
+            <h2 className="font-bold mb-4 text-[13px] text-yellow-400 uppercase tracking-wider">
               Newsletter
-            </h4>
+            </h2>
             <p className="text-[13px] text-gray-400 mb-3">
               Insights, direct to your inbox.
             </p>

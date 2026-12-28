@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Loader2 } from "lucide-react";
 import MainLayout from "@/components/layouts/MainLayout";
 import { api } from "@/services/api";
+import { coursePath } from "@/lib/courseLink";
 
 /**
  * "Start the free class" lands here and goes straight to the free Eventpreneur class
@@ -22,7 +23,7 @@ const FreeClass = () => {
           eventpreneur.find((c) => /free class/i.test(c.title)) ??
           eventpreneur.find((c) => c.pricingType === "free" || Number(c.price || 0) === 0) ??
           eventpreneur[0];
-        if (active) navigate(course ? `/courses/${course.id}` : "/courses", { replace: true });
+        if (active) navigate(course ? coursePath(course) : "/courses", { replace: true });
       })
       .catch(() => active && navigate("/courses", { replace: true }));
     return () => {

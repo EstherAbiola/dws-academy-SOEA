@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { webinarApi, type WebinarPublic } from "@/api/webinar";
+import { withTimeZone } from "@/lib/utils";
 
 /**
  * Homepage card for the free webinar, styled like the flyer (Esther, 26 December
@@ -19,7 +20,7 @@ const WebinarCallout = () => {
 
   if (info && !info.open) return null;
   const hl = "font-serif italic font-bold tracking-normal [background:linear-gradient(transparent_60%,hsl(var(--primary))_60%)]";
-  const when = info?.date ? `${info.date}${info.time ? `, ${info.time}` : ""}` : "January 2027";
+  const when = info?.date ? `${info.date}${info.time ? `, ${withTimeZone(info.time)}` : ""}` : "January 2027";
 
   return (
     <section className="bg-[linear-gradient(135deg,#F3EFE6_0%,#F8E7A6_100%)] text-[#141414]" aria-labelledby="webinar-callout">

@@ -8,7 +8,11 @@ const Books = () => {
         <div className="mx-auto flex max-w-[1040px] flex-col items-center gap-10 md:flex-row md:gap-14">
           <Link to="/books/money-on-the-table" className="shrink-0">
             <img
-              src="/money-on-the-table-cover.jpg"
+              src="/money-on-the-table-cover-900.webp"
+              srcSet="/money-on-the-table-cover-480.webp 480w, /money-on-the-table-cover-900.webp 900w"
+              sizes="(min-width: 768px) 400px, 80vw"
+              width={900}
+              height={1125}
               alt="Money on the Table book cover"
               className="w-[220px] rounded-xl shadow-[0_24px_50px_rgba(0,0,0,0.18)] transition-transform hover:-translate-y-1 md:w-[260px]"
             />

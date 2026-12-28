@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { webinarApi, type WebinarPublic } from "@/api/webinar";
 import { errorMessage } from "@/api/programmes";
 import { trackEvent } from "@/lib/analytics";
+import { withTimeZone } from "@/lib/utils";
 
 const FALLBACK: WebinarPublic = { title: "Talent or Training?", date: "", time: "", host: "", open: true };
 
@@ -40,7 +41,7 @@ const Webinar = () => {
   };
 
   const hl = "font-serif italic font-bold tracking-normal [background:linear-gradient(transparent_60%,hsl(var(--primary))_60%)]";
-  const dateText = info.date ? `${info.date}${info.time ? `, ${info.time}` : ""}` : "January 2027";
+  const dateText = info.date ? `${info.date}${info.time ? `, ${withTimeZone(info.time)}` : ""}` : "January 2027";
   const hostText = info.host || (info.date ? "To be announced" : "Coming soon");
 
   return (
