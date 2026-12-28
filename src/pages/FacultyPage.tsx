@@ -9,6 +9,7 @@ import { CORE_TEAM } from "@/lib/team";
 import { facultyApi, type Faculty } from "@/api/faculty";
 import { api } from "@/services/api";
 import type { Course } from "@/types";
+import { coursePath } from "@/lib/courseLink";
 
 const first = (name: string) => name.trim().split(/\s+/)[0]?.toLowerCase() ?? "";
 
@@ -100,7 +101,7 @@ const FacultyPage = () => {
                       )}
                       {course ? (
                         <Link
-                          to={`/courses/${course.id}`}
+                          to={coursePath(course)}
                           className="mt-3 inline-flex items-center gap-1.5 text-[14px] font-bold text-foreground underline-offset-4 hover:underline"
                         >
                           See the course <ArrowRight className="h-4 w-4" aria-hidden="true" />

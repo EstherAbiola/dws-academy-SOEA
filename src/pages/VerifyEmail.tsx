@@ -14,6 +14,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
+import { trackEvent } from "@/lib/analytics";
 
 const API_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:9000";
 const RESEND_COOLDOWN_SECONDS = 30;
@@ -52,6 +53,7 @@ const VerifyEmail = () => {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Verification failed");
       setVerified(true);
+      trackEvent("CompleteRegistration");
     } catch (err: unknown) {
       toast({
         title: "Verification failed",

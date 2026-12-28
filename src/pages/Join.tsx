@@ -7,6 +7,7 @@ import { Check } from "lucide-react";
 import MainLayout from "@/components/layouts/MainLayout";
 import { naira, programmesApi, type ProgrammePlan } from "@/api/programmes";
 import { INTAKE_WAITLIST_URL } from "@/lib/links";
+import { trackEvent } from "@/lib/analytics";
 
 // Shown straight away, and kept if the API can't be reached.
 const FALLBACK: ProgrammePlan[] = [
@@ -94,6 +95,11 @@ const Join = () => {
               That&apos;s what our 2027 Hybrid Professional Programme is for. It&apos;s time to move from
               conversations about the industry to real development.
             </p>
+            <p>
+              <Link to="/course-finder" className="font-bold text-foreground underline underline-offset-4">
+                Not sure which programme fits you? Answer 5 quick questions →
+              </Link>
+            </p>
           </div>
 
           <dl className="mt-8 grid max-w-2xl gap-3 sm:grid-cols-2">
@@ -138,7 +144,7 @@ const Join = () => {
 
           <div className="mt-10 grid gap-6 md:grid-cols-2">
             {plans.map((plan) => (
-              <div key={plan.slug} className="flex flex-col rounded-3xl border border-border bg-card p-8 md:p-10">
+              <div key={plan.slug} id={plan.slug} className="flex scroll-mt-24 flex-col rounded-3xl border border-border bg-card p-8 md:p-10">
                 <span className="text-xs font-extrabold uppercase tracking-[0.1em] text-muted-foreground">
                   {plan.durationMonths} months
                 </span>
@@ -169,6 +175,7 @@ const Join = () => {
                 <div className="mt-8 flex flex-col gap-3">
                   <a
                     href={plan.payInFullUrl}
+                    onClick={() => trackEvent("InitiateCheckout", { content_name: plan.name, value: plan.price, currency: "NGN" })}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="rounded-full bg-primary px-6 py-3.5 text-center font-bold text-primary-foreground transition hover:-translate-y-0.5"
@@ -177,6 +184,7 @@ const Join = () => {
                   </a>
                   <a
                     href={plan.payMonthlyUrl}
+                    onClick={() => trackEvent("InitiateCheckout", { content_name: plan.name, value: plan.instalmentAmount, currency: "NGN" })}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="rounded-full border border-foreground/70 px-6 py-3.5 text-center font-bold text-foreground transition hover:bg-foreground/5"

@@ -144,7 +144,7 @@ const faqData = [
       },
       {
         q: "Can I get a refund?",
-        a: "No Refunds.",
+        a: "All payments are final. We do not offer refunds once a payment has been made.",
       },
     ],
   },

@@ -66,7 +66,11 @@ export default function About() {
             </p>
           </div>
           <img
-            src="/soea-class-2026.jpg"
+            src="/soea-class-2026-1400.webp"
+            srcSet="/soea-class-2026-800.webp 800w, /soea-class-2026-1400.webp 1400w"
+            sizes="(min-width: 768px) 50vw, 100vw"
+            width={1400}
+            height={1314}
             alt="School of Events Africa learners with their facilitator"
             className="h-[420px] w-full rounded-[28px] object-cover md:h-[480px]"
           />

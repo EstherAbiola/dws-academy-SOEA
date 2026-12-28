@@ -27,6 +27,8 @@ export interface ProgrammeModule {
   comingSoon?: boolean;
   unlocked: boolean;
   unlocksWithInstalment: number | null;
+  /** "By amount paid": the total paid at which this module opens. */
+  opensAtAmount?: number | null;
   enrolled: boolean;
   completed: boolean;
   paused: boolean;
@@ -39,6 +41,9 @@ export interface ScheduleItem {
   paid: boolean;
   unlocks: number[];
 }
+
+/** How a learner's modules open: the instalment sets, or one per price ÷ 11 paid. */
+export type UnlockMode = "sets" | "amount";
 
 export type ProgrammeStatus = "active" | "paused" | "paid" | "cancelled";
 
@@ -57,6 +62,11 @@ export interface ProgrammeSummary {
   amountPaid: number;
   balance: number;
   instalmentsPaid: number;
+  /** The team manages this learner's payments: no pay button, no due dates. */
+  manualBilling?: boolean;
+  unlockMode?: UnlockMode;
+  modulePrice?: number;
+  nextModule?: { number: number; atAmount: number } | null;
   nextDueAt: string | null;
   nextAmountDue: number;
   pauseAfterDays: number;
@@ -116,6 +126,7 @@ export interface AdminLearner {
   source: string;
   instalmentsGranted: number;
   manualBilling: boolean;
+  unlockMode?: UnlockMode;
   complimentary?: boolean;
   book?: BookDelivery | null;
   bookSentAt?: string | null;
@@ -195,6 +206,7 @@ export const programmesApi = {
     sendWelcome?: boolean;
     instalmentsGranted?: number;
     manualBilling?: boolean;
+    unlockMode?: UnlockMode;
     complimentary?: boolean;
   }): Promise<{ message: string; accountCreated: boolean; id: string }> =>
     api.post("/api/programmes/admin/learners", body).then((r) => r.data),
@@ -216,7 +228,7 @@ export const programmesApi = {
 
   adminSetAccess: (
     id: string,
-    body: { instalmentsGranted?: number; manualBilling?: boolean },
+    body: { instalmentsGranted?: number; manualBilling?: boolean; unlockMode?: UnlockMode },
   ): Promise<{ message: string; opened: number }> =>
     api.patch(`/api/programmes/admin/learners/${id}/access`, body).then((r) => r.data),
 

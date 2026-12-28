@@ -9,6 +9,7 @@ import type { Course } from "@/types";
 import { FACULTIES } from "@/lib/faculties";
 import { COMING_SOON_MODULES, isFreeClassTitle, lessonTotal, moduleContentFor } from "@/lib/moduleContent";
 import { plural } from "@/lib/plural";
+import { coursePath } from "@/lib/courseLink";
 
 const naira = (n: number) => `₦${Math.round(n).toLocaleString("en-NG")}`;
 
@@ -29,7 +30,7 @@ const CourseTile = ({ course }: { course: Course }) => {
   const free = course.pricingType !== "paid";
   return (
     <article className="group flex flex-col overflow-hidden rounded-[20px] border border-[#E7E4DC] bg-white transition-shadow hover:shadow-lg">
-      <Link to={`/courses/${course.id}`} className="relative block aspect-[16/10] bg-[#141414]" tabIndex={-1} aria-hidden="true">
+      <Link to={coursePath(course)} className="relative block aspect-[16/10] bg-[#141414]" tabIndex={-1} aria-hidden="true">
         <img
           src={course.thumbnail}
           alt=""
@@ -51,7 +52,7 @@ const CourseTile = ({ course }: { course: Course }) => {
       <div className="flex flex-1 flex-col gap-2 p-[18px]">
         <p className="text-[12px] font-bold uppercase tracking-[0.08em] text-[#7A5A00]">{course.category}</p>
         <h3 className="text-[18px] font-extrabold leading-snug text-[#141414]">
-          <Link to={`/courses/${course.id}`} className="hover:underline">
+          <Link to={coursePath(course)} className="hover:underline">
             {course.title}
           </Link>
         </h3>
@@ -67,7 +68,7 @@ const CourseTile = ({ course }: { course: Course }) => {
         <div className="mt-auto flex items-center justify-between pt-2.5">
           <span className="text-[18px] font-black text-[#141414]">{free ? "Free" : naira(course.price)}</span>
           <Link
-            to={`/courses/${course.id}`}
+            to={coursePath(course)}
             className="border-b-2 border-primary text-[14px] font-extrabold text-[#141414]"
             aria-label={`View course: ${course.title}`}
           >
@@ -168,6 +169,9 @@ const Courses = () => {
               Self-paced video lessons, a quiz for each course and a certificate when you finish. Start free, or take
               every course with the Hybrid Programme.
             </p>
+            <Link to="/course-finder" className="self-start text-[15px] font-bold text-primary underline underline-offset-4">
+              Not sure where to start? Take the 1-minute course finder →
+            </Link>
             <form
               role="search"
               onSubmit={(e) => {
@@ -231,7 +235,11 @@ const Courses = () => {
                 </Link>
               </div>
               <img
-                src="/soea-class-2026.jpg"
+                src="/soea-class-2026-1400.webp"
+            srcSet="/soea-class-2026-800.webp 800w, /soea-class-2026-1400.webp 1400w"
+            sizes="(min-width: 768px) 50vw, 100vw"
+            width={1400}
+            height={1314}
                 alt="SOEA learners smiling together in class"
                 className="h-[240px] min-w-0 flex-[1_1_380px] object-cover object-[50%_30%] md:h-[300px]"
                 onError={(e) => (e.currentTarget.style.display = "none")}

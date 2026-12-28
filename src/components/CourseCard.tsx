@@ -3,6 +3,7 @@ import { Star, Clock, Users } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import type { Course } from "@/types";
+import { coursePath } from "@/lib/courseLink";
 
 const CourseCard = ({ course }: { course: Course }) => {
   const price =
@@ -20,7 +21,7 @@ const CourseCard = ({ course }: { course: Course }) => {
   }[course.level];
 
   return (
-    <Link to={`/courses/${course.id}`}>
+    <Link to={coursePath(course)}>
       <Card className="group overflow-hidden rounded-2xl hover:shadow-lg transition-all duration-300 hover:-translate-y-1 h-full">
         <div className="aspect-video overflow-hidden">
           <img

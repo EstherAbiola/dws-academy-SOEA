@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import SEO from "./seoRoutes.json";
+import { coursePath } from "@/lib/courseLink";
 
 export const SITE_URL = SEO.site;
 
@@ -63,7 +64,7 @@ export function routeMeta(path: string): PageMeta | null {
 }
 
 /** "[Course name] Course (Online) | SOEA", as agreed for every course page. */
-export function courseMeta(course: { id: string; title: string; description?: string; thumbnail?: string }): PageMeta {
+export function courseMeta(course: { id: string; slug?: string; title: string; description?: string; thumbnail?: string }): PageMeta {
   const text = String(course.description || "")
     .replace(/<[^>]+>/g, " ")
     .replace(/\s+/g, " ")
@@ -73,7 +74,7 @@ export function courseMeta(course: { id: string; title: string; description?: st
     description:
       (text.length > 155 ? `${text.slice(0, 152).trimEnd()}…` : text) ||
       `${course.title}: a self-paced online course from School of Events Africa, with a certificate when you finish.`,
-    path: `/courses/${course.id}`,
+    path: coursePath(course),
     image: course.thumbnail || undefined,
   };
 }

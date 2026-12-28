@@ -1,4 +1,5 @@
 import RouteMeta from "./components/RouteMeta";
+import SiteAnalytics from "./components/SiteAnalytics";
 import { Suspense, lazy } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, HashRouter, Route, Routes } from "react-router-dom";
@@ -86,6 +87,7 @@ const SponsorCodes = lazy(() => import("./pages/admin/SponsorCodes"));
 const WebinarAdmin = lazy(() => import("./pages/admin/WebinarAdmin"));
 const Partners = lazy(() => import("./pages/Partners"));
 const Webinar = lazy(() => import("./pages/Webinar"));
+const CourseFinder = lazy(() => import("./pages/CourseFinder"));
 const FacultyPage = lazy(() => import("./pages/FacultyPage"));
 const ProgrammeCertificatePage = lazy(() => import("./pages/ProgrammeCertificatePage"));
 
@@ -120,6 +122,7 @@ const App = () => (
           <Router>
             <ScrollToHash />
             <RouteMeta />
+            <SiteAnalytics />
             {/* One page throwing must not blank the whole site. */}
             <ErrorBoundary>
               <Suspense fallback={<RouteFallback />}>
@@ -148,6 +151,7 @@ const App = () => (
                   <Route path="/free-class" element={<FreeClass />} />
                   <Route path="/partners" element={<Partners />} />
                   <Route path="/webinar" element={<Webinar />} />
+                  <Route path="/course-finder" element={<CourseFinder />} />
                   <Route path="/faculty/:slug" element={<FacultyPage />} />
                   <Route
                     path="/programme-certificate/:id"

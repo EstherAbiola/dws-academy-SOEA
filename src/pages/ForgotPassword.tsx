@@ -109,7 +109,7 @@ const ForgotPassword = () => {
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4">
             <Link to="/" className="flex flex-col items-center gap-2 text-xl font-bold text-foreground dark:text-white tracking-tight">
-              <img src="/school-logo.jpeg" alt="" className="h-12 w-12 rounded-full object-cover" />
+              <img src="/school-logo-192.webp" width={48} height={48} alt="" className="h-12 w-12 rounded-full object-cover" />
               School of Events Africa
             </Link>
           </div>

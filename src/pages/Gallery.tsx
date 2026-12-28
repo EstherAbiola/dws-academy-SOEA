@@ -8,7 +8,11 @@ const Gallery = () => {
       <div className="bg-white text-[#141414]">
         <section className="relative overflow-hidden bg-[#141414] text-white">
           <img
-            src="/soea-class-2026.jpg"
+            src="/soea-class-2026-1400.webp"
+            srcSet="/soea-class-2026-800.webp 800w, /soea-class-2026-1400.webp 1400w"
+            sizes="(min-width: 768px) 50vw, 100vw"
+            width={1400}
+            height={1314}
             alt=""
             className="absolute inset-0 h-full w-full object-cover object-[50%_30%] opacity-45"
           />

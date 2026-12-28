@@ -8,6 +8,7 @@ import FeedbackForm from "@/components/certificate/FeedbackForm";
 import { feedbackApi } from "@/api/feedback";
 import { errorMessage } from "@/lib/utils";
 import { useParams, useNavigate, useSearchParams } from "react-router-dom";
+import { coursePath, isCourseId } from "@/lib/courseLink";
 import {
   Star,
   Clock,
@@ -21,6 +22,7 @@ import {
   BookOpen,
   CreditCard,
   Lock,
+  PlayCircle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -46,12 +48,16 @@ import { isFreeClassTitle, lessonTotal, moduleContentFor, SOEA_INSTRUCTOR } from
 import { plural } from "@/lib/plural";
 
 const CourseDetail = () => {
-  const { id } = useParams<{ id: string }>();
+  // The link holds either the readable name ("the-eventpreneur-free-class") or the
+  // old coded id; everything below uses the course's real id once it has loaded.
+  const { id: linkKey } = useParams<{ id: string }>();
   const [course, setCourse] = useState<Course | null>(null);
+  const id = course?.id ?? (linkKey && isCourseId(linkKey) ? linkKey : undefined);
   usePageMeta(
     course
       ? courseMeta({
           id: course.id,
+          slug: course.slug,
           title: course.title,
           description: course.shortDescription || course.description,
           // Only real uploaded covers, never the stock placeholder.
@@ -86,13 +92,17 @@ const CourseDetail = () => {
   }, [refreshFromServer]);
 
   useEffect(() => {
-    if (id) {
-      api.getCourseById(id).then((c) => {
+    if (linkKey) {
+      api.getCourseById(linkKey).then((c) => {
         setCourse(c || null);
         setLoading(false);
+        // An old coded link: show the readable one in the address bar instead.
+        if (c?.slug && c.slug !== linkKey) {
+          navigate({ pathname: coursePath(c), search: window.location.search, hash: window.location.hash }, { replace: true });
+        }
       });
     }
-  }, [id]);
+  }, [linkKey, navigate]);
 
   // Fetch reviews from backend
   useEffect(() => {
@@ -159,7 +169,7 @@ const CourseDetail = () => {
   const handleEnroll = async () => {
     if (!isAuthenticated) {
       // New visitors sign up first, then come straight back here and start the class.
-      if (id) rememberAfterLogin(`/courses/${id}?start=1`);
+      if (course) rememberAfterLogin(`${coursePath(course)}?start=1`);
       navigate("/signup");
       return;
     }
@@ -264,7 +274,8 @@ const CourseDetail = () => {
   if (loading)
     return (
       <MainLayout>
-        <div className="container py-8 space-y-6">
+        {/* Full height while loading, so the footer does not jump down when the course appears. */}
+        <div className="container min-h-screen py-8 space-y-6">
           <Skeleton className="h-64 rounded-xl" />
           <Skeleton className="h-8 w-96" />
           <Skeleton className="h-4 w-64" />
@@ -295,7 +306,6 @@ const CourseDetail = () => {
   // Lessons in the module's plan that are not on the system yet, listed after the uploaded ones.
   const upcomingLessons = info ? info.lessons.slice(totalLessons) : [];
   const isFreeClass = isFreeClassTitle(course.title);
-  const isPaidEventpreneur = !isFreeClass && /eventpreneur/i.test(course.title);
 
   return (
     <MainLayout>
@@ -328,14 +338,31 @@ const CourseDetail = () => {
                   {avgRating} ({plural(totalReviews, "review")})
                 </span>
               )}
-              <span>Taught by {SOEA_INSTRUCTOR.name}</span>
+              <span>Taught by {course.facilitator?.name || SOEA_INSTRUCTOR.name}</span>
             </div>
-            {isPaidEventpreneur && !enrolled && (
+            {!enrolled && !isFreeClassTitle(course.title) && (
               <Link
                 to="/free-class"
-                className="inline-block rounded-full bg-primary px-4 py-1.5 text-sm font-bold text-primary-foreground hover:bg-primary/90"
+                className="group flex max-w-md items-center gap-4 overflow-hidden rounded-2xl border border-border bg-card p-2 pr-4"
               >
-                Try Lesson 1 free
+                <span className="relative h-20 w-32 flex-none overflow-hidden rounded-xl bg-[#0B0B0C]">
+                  <img
+                    src="/free-class-thumb.webp"
+                    width={256}
+                    height={160}
+                    alt=""
+                    loading="lazy"
+                    className="h-full w-full object-cover opacity-75 transition-opacity group-hover:opacity-90"
+                  />
+                  <span className="absolute left-1/2 top-1/2 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-primary">
+                    <PlayCircle className="h-5 w-5 text-primary-foreground" aria-hidden="true" />
+                  </span>
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-xs font-extrabold uppercase tracking-wide text-amber-700 dark:text-primary">Free class</span>
+                  <span className="block font-bold text-foreground">The Eventpreneur, Lesson 1</span>
+                  <span className="block text-sm text-muted-foreground">Watch it free before you pay, to see how we teach.</span>
+                </span>
               </Link>
             )}
             {isFreeClass && !enrolled && (
@@ -369,11 +396,11 @@ const CourseDetail = () => {
             ) : (
               <Card className="bg-white dark:bg-[#151517] text-foreground">
                 <CardContent className="p-6 space-y-4">
-                  <h3 className="text-2xl font-bold">
+                  <p className="text-2xl font-bold">
                     {isPaid
                       ? formatPrice(course.price, course.currency)
                       : "Free"}
-                  </h3>
+                  </p>
                   <Button
                     className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-bold border-0 rounded-full"
                     size="lg"
@@ -635,14 +662,21 @@ const CourseDetail = () => {
         <div className="space-y-6">
           <Card>
             <CardContent className="space-y-3 p-6 text-center">
+              {course.facilitator && (
+                <p className="text-xs font-extrabold uppercase tracking-wide text-amber-700 dark:text-primary">Your facilitator</p>
+              )}
               <img
-                src={SOEA_INSTRUCTOR.avatar}
+                src={course.facilitator?.avatar || SOEA_INSTRUCTOR.avatar}
                 alt=""
                 className="mx-auto h-20 w-20 rounded-full border border-border bg-white object-cover"
               />
-              <h3 className="font-bold">{SOEA_INSTRUCTOR.name}</h3>
-              <p className="text-sm font-semibold text-amber-700 dark:text-primary">{SOEA_INSTRUCTOR.title}</p>
-              <p className="text-sm text-muted-foreground">{SOEA_INSTRUCTOR.bio}</p>
+              <h3 className="font-bold">{course.facilitator?.name || SOEA_INSTRUCTOR.name}</h3>
+              <p className="text-sm font-semibold text-amber-700 dark:text-primary">
+                {course.facilitator
+                  ? [course.facilitator.jobTitle, course.facilitator.company].filter(Boolean).join(", ")
+                  : SOEA_INSTRUCTOR.title}
+              </p>
+              <p className="text-sm text-muted-foreground">{course.facilitator?.bio || SOEA_INSTRUCTOR.bio}</p>
             </CardContent>
           </Card>
           {info && (

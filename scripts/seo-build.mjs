@@ -111,16 +111,33 @@ const END = "<!-- seo:end -->";
 if (!template.includes(START) || !template.includes(END)) {
   throw new Error("index.html needs the <!-- seo:start --> and <!-- seo:end --> markers");
 }
+// The page's main words, inside the app's root element, so search engines and AI
+// assistants that do not run the app can still read them. Visually hidden (the app
+// draws the same words), and React replaces it as soon as the app starts.
+const ROOT = '<div id="root"></div>';
+if (!template.includes(ROOT)) throw new Error('index.html needs <div id="root"></div>');
+const HIDE = "position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap";
+function snapshot({ heading, description, sections = [] }) {
+  const parts = [`<h1>${esc(heading)}</h1>`, `<p>${esc(description)}</p>`];
+  for (const sec of sections) {
+    if (sec.heading) parts.push(`<h2>${esc(sec.heading)}</h2>`);
+    if (sec.text) parts.push(`<p>${esc(sec.text)}</p>`);
+    if (sec.items?.length) parts.push(`<ul>${sec.items.map((i) => `<li>${i.href ? `<a href="${esc(i.href)}">${esc(i.text)}</a>` : esc(i.text)}</li>`).join("")}</ul>`);
+  }
+  return `<div id="root"><div data-seo-snapshot style="${HIDE}">${parts.join("")}</div></div>`;
+}
 const render = (meta) =>
-  template.replace(new RegExp(`${START}[\\s\\S]*?${END}`), `${START}\n    ${head(meta)}\n    ${END}`);
+  template
+    .replace(new RegExp(`${START}[\\s\\S]*?${END}`), `${START}\n    ${head(meta)}\n    ${END}`)
+    .replace(ROOT, meta.body ? snapshot(meta.body) : ROOT);
 
 fs.rmSync(out, { recursive: true, force: true });
 fs.mkdirSync(out, { recursive: true });
 const keys = [];
 const sitemap = [];
 let n = 0;
-function page(routePath, meta) {
-  const url = `${SITE}${routePath === "/" ? "" : routePath}`;
+function page(routePath, meta, { canonical, inSitemap = true } = {}) {
+  const url = canonical || `${SITE}${routePath === "/" ? "" : routePath}`;
   const html = render({ ...meta, url, image: abs(meta.image) });
   if (routePath === "/") {
     fs.writeFileSync(path.join(dist, "index.html"), html);
@@ -129,12 +146,7 @@ function page(routePath, meta) {
     fs.writeFileSync(path.join(out, file), html);
     keys.push(`${file} ${routePath.replace(/^\//, "")}`);
   }
-  sitemap.push(url);
-}
-
-for (const [routePath, r] of Object.entries(SEO.routes)) {
-  const ld = routePath === "/" ? [ORG, FAQ] : routePath === "/join" ? [programmeLd, FAQ] : routePath === "/faq" ? [FAQ] : [];
-  page(routePath, { title: r.title, description: r.description, ld });
+  if (inSitemap) sitemap.push(url);
 }
 
 // Course pages, from the live course list (skipped if the API cannot be reached).
@@ -150,16 +162,54 @@ if (API) {
     console.warn(`seo-build: could not load courses (${err.message}); course pages keep the default head.`);
   }
 }
+const coursePathOf = (c) => `/courses/${c.slug || c.id}`;
+const courseItems = courses.map((c) => ({ text: c.title, href: coursePathOf(c) }));
+const MAIN_LINKS = [
+  { text: "Courses", href: "/courses" },
+  { text: "Hybrid Programme (join Intake 1)", href: "/join" },
+  { text: "Free class: The Eventpreneur, Lesson 1", href: "/free-class" },
+  { text: "Which course is right for me?", href: "/course-finder" },
+  { text: "Partner with us", href: "/partners" },
+  { text: "Frequently asked questions", href: "/faq" },
+  { text: "About School of Events Africa", href: "/about" },
+  { text: "Contact", href: "/contact" },
+];
+for (const [routePath, r] of Object.entries(SEO.routes)) {
+  const ld = routePath === "/" ? [ORG, FAQ] : routePath === "/join" ? [programmeLd, FAQ] : routePath === "/faq" ? [FAQ] : [];
+  const sections = [];
+  if (routePath === "/" || routePath === "/courses") sections.push({ heading: "Courses", items: courseItems });
+  if (["/", "/join", "/faq"].includes(routePath)) {
+    sections.push({ heading: "Questions", items: SEO.faq.map(([q, a]) => ({ text: `${q} ${a}` })) });
+  }
+  sections.push({ heading: "School of Events Africa", items: MAIN_LINKS });
+  page(routePath, { title: r.title, description: r.description, ld, body: { heading: r.title.replace(/ \| .*$/, ""), description: r.description, sections } });
+}
+
 for (const c of courses) {
-  const routePath = `/courses/${c.id}`;
+  // The readable link (/courses/the-eventpreneur-free-class) is the main address;
+  // the old coded link gets the same page, pointing search engines to the readable one.
+  const routePath = coursePathOf(c);
   const description = clip(plain(c.description)) || `${c.title}: a self-paced online course from ${SEO.brand}, with a certificate.`;
   const thumb = /^https?:\/\//.test(c.thumbnail || "") ? c.thumbnail : undefined;
-  page(routePath, {
+  const price = Number(c.price || 0);
+  const learn = Array.isArray(c.whatYouLearn) ? c.whatYouLearn.map((t) => ({ text: String(t) })).filter((i) => i.text) : [];
+  const meta = {
     title: `${c.title} Course (Online) | SOEA`,
     description,
     image: thumb,
     ld: [courseLd(c, `${SITE}${routePath}`)],
-  });
+    body: {
+      heading: c.title,
+      description: plain(c.description) || description,
+      sections: [
+        ...(learn.length ? [{ heading: "What you will learn", items: learn }] : []),
+        { text: price > 0 ? `Price: ₦${price.toLocaleString("en-NG")}. Self-paced online course with a certificate.` : "Free online class with a certificate." },
+        { heading: "School of Events Africa", items: MAIN_LINKS },
+      ],
+    },
+  };
+  page(routePath, meta);
+  if (c.slug && c.slug !== c.id) page(`/courses/${c.id}`, meta, { canonical: `${SITE}${routePath}`, inSitemap: false });
 }
 
 fs.writeFileSync(path.join(out, "keys.txt"), `${keys.join("\n")}\n`);

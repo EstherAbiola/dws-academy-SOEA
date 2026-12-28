@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import {
   Dialog,
   DialogContent,
@@ -34,6 +35,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { EmptyState } from "@/components/shared/EmptyState";
 import { TableSkeleton } from "@/components/shared/SkeletonLoader";
 import { useAuthStore } from "@/stores/authStore";
+import { COMING_SOON_MODULES } from "@/lib/moduleContent";
 import {
   errorMessage,
   naira,
@@ -63,9 +65,26 @@ const emptyForm = {
   // "auto" = open what the amount covers; otherwise a number of instalments' worth.
   open: "auto",
   manualBilling: false,
+  // For learners the team manages: "amount" opens one module per price ÷ 11 paid; "sets" opens instalment sets.
+  unlockMode: "amount" as "amount" | "sets",
   // Free or test access (no payment, every module open, nothing counted as revenue).
   complimentary: false,
 };
+
+/** "With ₦100,000 paid, Modules 1 and 2 open now." for the add form. */
+const READY_MODULES = Array.from({ length: 11 }, (_, i) => i + 1).filter((n) => !COMING_SOON_MODULES.includes(n));
+function perModuleExample(price: number | undefined, amount: string): string {
+  const paid = Number(String(amount).replace(/[^\d.]/g, ""));
+  if (!price || !paid) return "";
+  const per = price / 11;
+  const count = Math.min(READY_MODULES.length, Math.floor((paid + 5) / per));
+  const open = READY_MODULES.slice(0, count);
+  const next = READY_MODULES[count];
+  const opened = open.length
+    ? ` With ${naira(paid)} paid, ${open.length === 1 ? `Module ${open[0]} opens` : `Modules ${open.slice(0, -1).join(", ")} and ${open[open.length - 1]} open`} now.`
+    : ` With ${naira(paid)} paid, no module opens yet.`;
+  return opened + (next && paid < price ? ` Module ${next} opens at ${naira(Math.round((count + 1) * per))}.` : "");
+}
 
 const STAGE: Record<string, { label: string; className: string }> = {
   not_started: { label: "Not started", className: "bg-muted text-muted-foreground hover:bg-muted" },
@@ -121,6 +140,7 @@ const ProgrammeLearners = () => {
         sendWelcome: form.sendWelcome,
         instalmentsGranted: form.open === "auto" ? 0 : Number(form.open),
         manualBilling: form.manualBilling,
+        unlockMode: form.manualBilling ? form.unlockMode : "sets",
         complimentary: form.complimentary,
       });
       toast.success(res.message);
@@ -233,6 +253,20 @@ const ProgrammeLearners = () => {
         learner.manualBilling
           ? "Automatic reminders and pausing are back on"
           : "You're now managing this learner's payments",
+      );
+      load();
+    } catch (err) {
+      toast.error(errorMessage(err));
+    }
+  };
+
+  const setUnlockMode = async (learner: AdminLearner, unlockMode: "amount" | "sets") => {
+    try {
+      const res = await programmesApi.adminSetAccess(learner.id, { unlockMode });
+      toast.success(
+        unlockMode === "amount"
+          ? `Modules now open by amount paid${res.opened ? ` (${res.opened} more opened)` : ""}`
+          : "Modules now open in sets",
       );
       load();
     } catch (err) {
@@ -435,7 +469,9 @@ const ProgrammeLearners = () => {
                               : l.paymentMode === "full"
                                 ? "Paystack, in full"
                                 : "Paystack, monthly"}
-                        {l.instalmentCount ? (
+                        {l.unlockMode === "amount" && l.status !== "paid" ? (
+                          <div className="text-xs">Modules open by amount paid</div>
+                        ) : l.instalmentCount ? (
                           <div className="text-xs">
                             Modules open:{" "}
                             {Math.max(l.instalmentsPaid, l.instalmentsGranted || 0) >= l.instalmentCount
@@ -493,6 +529,11 @@ const ProgrammeLearners = () => {
                               )}
                               {l.status !== "paid" && (l.instalmentCount ?? 0) > l.instalmentsPaid && (
                                 <DropdownMenuItem onClick={() => openMore(l, true)}>Open all modules</DropdownMenuItem>
+                              )}
+                              {l.status !== "paid" && !l.complimentary && (
+                                <DropdownMenuItem onClick={() => setUnlockMode(l, l.unlockMode === "amount" ? "sets" : "amount")}>
+                                  {l.unlockMode === "amount" ? "Open modules in sets instead" : "Open modules by amount paid"}
+                                </DropdownMenuItem>
                               )}
                               {l.status !== "paid" && (
                                 <DropdownMenuItem onClick={() => toggleManual(l)}>
@@ -606,12 +647,13 @@ const ProgrammeLearners = () => {
                 <Input id="pl-date" type="date" value={form.paidAt} onChange={(e) => set("paidAt", e.target.value)} />
               </div>
             </div>
-            {selectedPlan && (
+            {selectedPlan && !form.manualBilling && (
               <p className="text-[13px] text-muted-foreground">
                 Monthly instalments are {naira(selectedPlan.instalmentAmount)}. Their next payment
                 is due a month after each one, counted from the date of first payment.
               </p>
             )}
+            {!(form.manualBilling && form.unlockMode === "amount") && (
             <div className="grid gap-1.5">
               <Label htmlFor="pl-open">Modules to open now</Label>
               <Select value={form.open} onValueChange={(v) => set("open", v)}>
@@ -631,6 +673,7 @@ const ProgrammeLearners = () => {
                 </SelectContent>
               </Select>
             </div>
+            )}
             <label className="flex items-start gap-2 text-sm">
               <Checkbox
                 className="mt-0.5"
@@ -639,9 +682,38 @@ const ProgrammeLearners = () => {
               />
               <span>
                 I will manage this learner's payments myself
-                <span className="block text-muted-foreground">No due dates, automatic reminders or pausing. Open more modules from their row when they pay.</span>
+                <span className="block text-muted-foreground">No due dates, automatic reminders, pausing or pay button on their page. Record each payment from their row.</span>
               </span>
             </label>
+            {form.manualBilling && (
+              <fieldset className="grid gap-2 rounded-xl border border-border p-3">
+                <legend className="px-1 text-sm font-semibold">How modules open</legend>
+                <RadioGroup
+                  value={form.unlockMode}
+                  onValueChange={(v) => setForm((f) => ({ ...f, unlockMode: v === "sets" ? "sets" : "amount" }))}
+                  className="gap-3"
+                >
+                  <label className="flex items-start gap-2 text-sm">
+                    <RadioGroupItem value="amount" className="mt-0.5" />
+                    <span>
+                      <strong>By amount paid</strong>
+                      <span className="block text-muted-foreground">
+                        One module for every {naira(Math.round((selectedPlan?.price ?? 500000) / 11))} paid
+                        ({naira(selectedPlan?.price ?? 500000)} ÷ 11), in order, skipping coming-soon modules.
+                        {perModuleExample(selectedPlan?.price, form.amountPaid)}
+                      </span>
+                    </span>
+                  </label>
+                  <label className="flex items-start gap-2 text-sm">
+                    <RadioGroupItem value="sets" className="mt-0.5" />
+                    <span>
+                      <strong>In sets</strong>
+                      <span className="block text-muted-foreground">The programme's instalment sets, as for learners who pay online.</span>
+                    </span>
+                  </label>
+                </RadioGroup>
+              </fieldset>
+            )}
             </>)}
             <div className="grid gap-1.5">
               <Label htmlFor="pl-note">Note for the team (optional)</Label>
