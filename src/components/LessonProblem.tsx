@@ -6,7 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 
 /**
  * Shown in place of a lesson video that will not load (Esther, 28 December 2026).
- * The team is told automatically, and the learner can describe what happened.
+ * The learner describes what happened and it is sent to the team by email.
  */
 const LessonProblem = ({ courseId, lessonId }: { courseId: string; lessonId: string }) => {
   const [message, setMessage] = useState("");
@@ -18,7 +18,6 @@ const LessonProblem = ({ courseId, lessonId }: { courseId: string; lessonId: str
     setSent(false);
     setMessage("");
     setError("");
-    api.post("/api/feedback/lesson-problem", { courseId, lessonId, automatic: true }).catch(() => undefined);
   }, [courseId, lessonId]);
 
   const send = async () => {
@@ -43,20 +42,19 @@ const LessonProblem = ({ courseId, lessonId }: { courseId: string; lessonId: str
         <div className="space-y-1">
           <p className="font-bold text-foreground">This video is not showing right now</p>
           <p className="text-sm text-muted-foreground">
-            We are sorry about this. Our team has been told and is looking into it. You do not need to do anything
-            else, but if you would like to tell us more, you can leave a note below and we will email you when it is
-            fixed.
+            We are sorry about this. Please tell us what happened below. It goes straight to the SOEA team, and we
+            will look into it and email you.
           </p>
         </div>
       </div>
       {sent ? (
         <p className="mt-4 rounded-lg bg-green-50 p-3 text-sm font-semibold text-green-900 dark:bg-green-950/30 dark:text-green-200">
-          Thank you. We have your note and will email you as soon as the video is working.
+          Thank you. Our team has your message and will email you once it is sorted.
         </p>
       ) : (
         <div className="mt-4 space-y-2">
           <label htmlFor={`problem-${lessonId}`} className="text-sm font-semibold text-foreground">
-            What happened? (optional)
+            What happened?
           </label>
           <Textarea
             id={`problem-${lessonId}`}
