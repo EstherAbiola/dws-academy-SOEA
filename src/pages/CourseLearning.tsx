@@ -25,6 +25,7 @@ import { useEnrollmentStore } from "@/stores/enrollmentStore";
 import { useToast } from "@/hooks/use-toast";
 import type { Course } from "@/types";
 import VideoPreview from "@/components/video/VideoPreview";
+import LessonProblem from "@/components/LessonProblem";
 
 const CourseLearning = () => {
   const { courseId } = useParams<{ courseId: string }>();
@@ -620,7 +621,9 @@ const CourseLearning = () => {
                     onEnded={() => setIsVideoEnded(true)}
                   />
                 )
-                : null}
+                : currentLesson.type === "video" && course
+                  ? <LessonProblem courseId={course.id} lessonId={currentLesson.id} />
+                  : null}
 
               <div className="space-y-4">
                 <div className="flex items-center gap-2">

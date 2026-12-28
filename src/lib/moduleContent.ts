@@ -264,8 +264,9 @@ export function moduleContentFor(
   title: string,
   programmeModule?: number | null,
 ): ModuleContent | undefined {
-  if (programmeModule) return MODULE_CONTENT.find((m) => m.number === programmeModule);
+  // The free class is never a programme module, even if it is tagged with one.
   if (isFreeClassTitle(title)) return undefined;
+  if (programmeModule) return MODULE_CONTENT.find((m) => m.number === programmeModule);
   return MODULE_CONTENT.find((m) => m.match.test(title));
 }
 
