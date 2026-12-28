@@ -924,8 +924,8 @@ const FacilitatorCard = ({ course, onSaved }: { course: Course; onSaved: (c: Cou
       </CardHeader>
       <CardContent className="space-y-3">
         <p className="text-sm text-muted-foreground">
-          Shown on the course page as "Your facilitator", with their photo, title and short bio from the{" "}
-          <Link to="/dashboard/faculty" className="font-semibold underline underline-offset-2">Faculty</Link> page.
+          Shown on the course page as "Your facilitator", with their photo, title and short bio from{" "}
+          <Link to="/dashboard/faculty" className="font-semibold underline underline-offset-2">Our Team</Link> (the faculty list).
           With no facilitator chosen, the page shows "School of Events Africa Instructor".
         </p>
         <select
