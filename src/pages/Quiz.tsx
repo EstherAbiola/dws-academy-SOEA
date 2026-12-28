@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Textarea } from "@/components/ui/textarea";
-import { api } from "@/services/api";
+import { api, type QuizReviewRow } from "@/services/api";
 import { useEnrollmentStore } from "@/stores/enrollmentStore";
 import { useToast } from "@/hooks/use-toast";
 import type { Quiz as QuizType } from "@/types";
@@ -101,45 +101,52 @@ const Quiz = () => {
   };
 
   const [courseCompleted, setCourseCompleted] = useState(false);
+  // The result comes from the server, which holds the answer key. The browser never
+  // scores the quiz itself (it does not have the answers).
+  const [result, setResult] = useState<{
+    score: number;
+    totalQuestions: number;
+    percentage: number;
+    passed: boolean;
+    review: Record<string, QuizReviewRow>;
+  } | null>(null);
 
   const handleSubmit = async () => {
-    if (!quiz) return;
+    if (!quiz || !quizId) return;
     setSubmitting(true);
-    const gradable = quiz.questions.filter((q) => q.type !== "theory");
-    let score = gradable.reduce(
-      (acc, q) =>
-        acc + (selectedAnswersRef.current[q.id] === q.correctAnswer ? 1 : 0),
-      0,
-    );
-    let totalQuestions = gradable.length;
-    let passed = gradable.length === 0 || score === gradable.length;
+    let score = 0;
+    let totalQuestions = 0;
+    let passed = false;
     let completedAt = new Date().toISOString();
 
     try {
-      if (quizId) {
-        const result = await api.submitQuiz(quizId, selectedAnswersRef.current);
-        if (result) {
-          score = result.score;
-          totalQuestions = result.totalQuestions;
-          passed = result.passed;
-          completedAt = result.completedAt ?? completedAt;
-          if (result.quiz) setQuiz(result.quiz);
-          setCourseCompleted(Boolean((result as { courseCompleted?: boolean }).courseCompleted));
-        }
-      }
+      const res = await api.submitQuiz(quizId, selectedAnswersRef.current);
+      if (!res) throw new Error("No result came back");
+      score = res.score;
+      totalQuestions = res.totalQuestions;
+      passed = res.passed;
+      completedAt = res.completedAt ?? completedAt;
+      setResult({
+        score,
+        totalQuestions,
+        percentage: res.percentage,
+        passed,
+        review: Object.fromEntries((res.review ?? []).map((row) => [row.questionId, row])),
+      });
+      setCourseCompleted(Boolean(res.courseCompleted));
     } catch (err: unknown) {
       toast({
-        title: "Quiz saved locally",
-        description:
-          errorMessage(
-            err,
-            "We could not reach the server, but your score was calculated here.",
-          ),
+        title: "Your answers were not sent",
+        description: errorMessage(
+          err,
+          "Please check your connection and press Submit again. Your answers are still here.",
+        ),
         variant: "destructive",
       });
-    } finally {
       setSubmitting(false);
+      return;
     }
+    setSubmitting(false);
 
     if (courseId && quizId) {
       addQuizAttempt(courseId, {
@@ -164,6 +171,8 @@ const Quiz = () => {
   };
 
   const handleRetake = () => {
+    setResult(null);
+    setCourseCompleted(false);
     setSelectedAnswers({});
     selectedAnswersRef.current = {};
     setCurrentQuestion(0);
@@ -190,14 +199,11 @@ const Quiz = () => {
     ? 100
     : Math.round((currentQuestion / totalQuestions) * 100);
   const gradableQuestions = quiz.questions.filter((q) => q.type !== "theory");
-  const score = gradableQuestions.reduce(
-    (acc, q) => acc + (selectedAnswers[q.id] === q.correctAnswer ? 1 : 0),
-    0,
-  );
-  const hasGradableQuestions = gradableQuestions.length > 0;
-  const scorePct = hasGradableQuestions
-    ? Math.round((score / gradableQuestions.length) * 100)
-    : 100;
+  const hasGradableQuestions = (result?.totalQuestions ?? gradableQuestions.length) > 0;
+  const score = result?.score ?? 0;
+  const scoreTotal = result?.totalQuestions ?? gradableQuestions.length;
+  const scorePct = result?.percentage ?? 0;
+  const passed = !hasGradableQuestions || Boolean(result?.passed);
 
   if (submitted) {
     return (
@@ -214,19 +220,19 @@ const Quiz = () => {
           <div className="text-center space-y-4">
             <div
               className={`h-20 w-20 rounded-full flex items-center justify-center mx-auto ${
-                !hasGradableQuestions || scorePct >= 80
+                passed
                   ? "bg-yellow-400"
                   : "bg-muted"
               }`}
             >
               <Trophy
-                className={`h-10 w-10 ${!hasGradableQuestions || scorePct >= 80 ? "text-white" : "text-muted-foreground"}`}
+                className={`h-10 w-10 ${passed ? "text-white" : "text-muted-foreground"}`}
               />
             </div>
             <h1 className="text-3xl font-bold">
               {!hasGradableQuestions
                 ? "Quiz Completed!"
-                : scorePct >= 80
+                : passed
                   ? "Great Job! 🎉"
                   : "Keep Trying!"}
             </h1>
@@ -234,7 +240,7 @@ const Quiz = () => {
               <p className="text-xl">
                 Score:{" "}
                 <strong>
-                  {score}/{gradableQuestions.length}
+                  {score}/{scoreTotal}
                 </strong>{" "}
                 ({scorePct}%)
               </p>
@@ -244,6 +250,14 @@ const Quiz = () => {
               </p>
             )}
           </div>
+
+          {hasGradableQuestions && !passed && (
+            <p className="text-center text-sm text-muted-foreground max-w-md mx-auto">
+              You need 80% to pass. The questions you got wrong are marked below. Go
+              back over those lessons, then retake the quiz. The correct answers show
+              once you pass.
+            </p>
+          )}
 
           {courseCompleted && (
             <Card className="border-yellow-300 bg-yellow-50">
@@ -297,7 +311,9 @@ const Quiz = () => {
                 );
               }
 
-              const isCorrect = userAnswer === q.correctAnswer;
+              const row = result?.review[q.id];
+              const isCorrect = Boolean(row?.isCorrect);
+              const correctOption = row?.correctAnswer;
               return (
                 <Card
                   key={q.id}
@@ -321,7 +337,7 @@ const Quiz = () => {
                             <div
                               key={oi}
                               className={`text-sm p-2 rounded ${
-                                oi === q.correctAnswer
+                                oi === correctOption || (isCorrect && oi === userAnswer)
                                   ? "bg-yellow-50 text-yellow-700 font-medium border border-yellow-200"
                                   : oi === userAnswer && !isCorrect
                                     ? "bg-destructive/10 text-destructive line-through"
@@ -332,9 +348,14 @@ const Quiz = () => {
                             </div>
                           ))}
                         </div>
-                        <p className="text-xs text-muted-foreground mt-2 italic">
-                          {q.explanation}
-                        </p>
+                        {correctOption !== undefined && q.explanation && (
+                          <p className="text-xs text-muted-foreground mt-2 italic">
+                            {q.explanation}
+                          </p>
+                        )}
+                        {userAnswer === undefined && (
+                          <p className="text-xs text-destructive mt-2">Not answered</p>
+                        )}
                       </div>
                     </div>
                   </CardContent>

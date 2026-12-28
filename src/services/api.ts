@@ -144,6 +144,15 @@ const normalizeQuizQuestion = (question: BackendJson, i: number) => {
 };
 
 // Map backend quiz → frontend Quiz
+/** One row per multiple-choice question, from the server after a submission.
+ * `correctAnswer` is only sent when the learner passed. */
+export interface QuizReviewRow {
+  questionId: string;
+  selected: number | null;
+  isCorrect: boolean;
+  correctAnswer?: number;
+}
+
 const mapQuiz = (q: BackendJson, courseId: string): Quiz => ({
   id: str(q.id),
   courseId: str(q.courseId) || courseId,
@@ -295,6 +304,8 @@ export const api = {
         passed: boolean;
         completedAt: string;
         quiz?: Quiz;
+        review?: QuizReviewRow[];
+        courseCompleted?: boolean;
       }
     | undefined
   > => {
