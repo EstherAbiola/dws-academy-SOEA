@@ -36,9 +36,9 @@ const WebinarCallout = () => {
           </h2>
           <ol className="flex flex-col gap-2.5">
             {[
-              "Why a gift alone keeps planners busy but broke",
+              "Why a gift alone keeps planners busy",
               "The business skills nobody taught you",
-              "How to turn your gift into income, plus live Q&A",
+              "An alumni story, plus live Q&A",
             ].map((t, i) => (
               <li key={t} className="flex items-center gap-3 text-[16px] font-semibold md:text-[17px]">
                 <span className="flex h-7 w-7 flex-none items-center justify-center rounded-full bg-[#141414] text-[13px] font-black text-primary">
@@ -61,8 +61,8 @@ const WebinarCallout = () => {
         <div className="relative mx-auto w-full max-w-[300px] flex-[0_1_340px] md:mx-0">
           <div className="absolute inset-[20px_-12px_-12px_20px] rounded-3xl bg-primary" aria-hidden="true" />
           <img
-            src="/webinar-speaker.jpg"
-            alt="SOEA speaker holding a microphone at an event"
+            src="/webinar-adesuwa.webp"
+            alt="Adesuwa Olanrewaju-Dada, the webinar speaker"
             loading="lazy"
             className="relative block aspect-[4/5] w-full rounded-3xl border-[8px] border-white object-cover object-[50%_20%]"
           />
