@@ -60,7 +60,7 @@ const Webinar = () => {
                 DO YOU HAVE THE <span className={hl}>business?</span>
               </p>
               <p className="max-w-[480px] text-[18px] leading-relaxed text-[#3D3B36] md:text-[19px]">
-                Many of us believe we were blessed with a gift for events. You were. But a gift is not a business.
+                Many of us believe we were blessed with a gift for events. We were. But a gift is not a business.
               </p>
               <a
                 href="#register"
@@ -99,9 +99,9 @@ const Webinar = () => {
               <h2 className="text-[26px] font-black">What we will cover</h2>
               <ol className="flex flex-col gap-3.5">
                 {[
-                  "Why a gift alone keeps planners busy",
+                  "Why a gift alone keeps planners busy but broke",
                   "The business skills nobody taught you",
-                  "An alumni story, plus live Q&A",
+                  "An alumna's story, plus live Q&A",
                 ].map((t, i) => (
                   <li key={t} className="flex items-center gap-3.5 text-[17px] font-semibold md:text-[18px]">
                     <span className="flex h-[34px] w-[34px] flex-none items-center justify-center rounded-full bg-[#141414] font-black text-primary">
@@ -117,7 +117,7 @@ const Webinar = () => {
               <ul className="grid grid-cols-3 gap-3 sm:gap-4">
                 {[
                   { src: "/webinar-adesuwa.webp", role: "Speaker", name: "Adesuwa Olanrewaju-Dada" },
-                  { src: "/webinar-tobi.webp", role: "SOEA alumni", name: "Adeyemo Tobi" },
+                  { src: "/webinar-tobi.webp", role: "SOEA alumna", name: "Adeyemo Tobi" },
                   { src: "/webinar-debbie.webp", role: "Host", name: "Debbie Falade" },
                 ].map((p) => (
                   <li key={p.name} className="flex flex-col items-center gap-2 text-center">

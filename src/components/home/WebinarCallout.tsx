@@ -36,9 +36,9 @@ const WebinarCallout = () => {
           </h2>
           <ol className="flex flex-col gap-2.5">
             {[
-              "Why a gift alone keeps planners busy",
+              "Why a gift alone keeps planners busy but broke",
               "The business skills nobody taught you",
-              "An alumni story, plus live Q&A",
+              "An alumna's story, plus live Q&A",
             ].map((t, i) => (
               <li key={t} className="flex items-center gap-3 text-[16px] font-semibold md:text-[17px]">
                 <span className="flex h-7 w-7 flex-none items-center justify-center rounded-full bg-[#141414] text-[13px] font-black text-primary">
