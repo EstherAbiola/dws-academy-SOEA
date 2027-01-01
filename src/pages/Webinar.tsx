@@ -76,8 +76,8 @@ const Webinar = () => {
               <img
                 src="/webinar-adesuwa.webp"
                 alt="Adesuwa Olanrewaju-Dada, the webinar speaker"
-                width={260}
-                height={358}
+                width={720}
+                height={1000}
                 className="relative block aspect-[4/5] w-full rounded-3xl border-[10px] border-white object-cover object-[50%_20%]"
               />
               <div className="absolute bottom-4 left-1/2 w-max -translate-x-1/2 rounded-xl bg-white px-4 py-2 text-center shadow-md">
@@ -120,14 +120,14 @@ const Webinar = () => {
                 {[
                   { src: "/webinar-adesuwa.webp", role: "Speaker", name: "Adesuwa Olanrewaju-Dada" },
                   { src: "/webinar-tobi.webp", role: "SOEA alumni", name: "Adeyemo Tobi" },
-                  { src: "/webinar-debbie.webp", role: "Host", name: "Debbie" },
+                  { src: "/webinar-debbie.webp", role: "Host", name: "Debbie Falade" },
                 ].map((p) => (
                   <li key={p.name} className="flex flex-col items-center gap-2 text-center">
                     <img
                       src={p.src}
                       alt={`${p.name}, ${p.role.toLowerCase()}`}
-                      width={174}
-                      height={193}
+                      width={480}
+                      height={480}
                       loading="lazy"
                       className="aspect-square w-full rounded-2xl border-[5px] border-white object-cover object-top shadow-[6px_6px_0_hsl(var(--primary))]"
                     />
