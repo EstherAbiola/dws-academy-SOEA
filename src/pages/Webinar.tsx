@@ -74,10 +74,16 @@ const Webinar = () => {
             <div className="relative mx-auto w-full max-w-[340px] flex-[0_1_400px] md:mx-0 md:max-w-none">
               <div className="absolute inset-[24px_-12px_-12px_24px] rounded-3xl bg-primary md:inset-[24px_-18px_-18px_24px]" aria-hidden="true" />
               <img
-                src="/webinar-speaker.jpg"
-                alt="SOEA speaker holding a microphone at an event"
+                src="/webinar-adesuwa.webp"
+                alt="Adesuwa Olanrewaju-Dada, the webinar speaker"
+                width={260}
+                height={358}
                 className="relative block aspect-[4/5] w-full rounded-3xl border-[10px] border-white object-cover object-[50%_20%]"
               />
+              <div className="absolute bottom-4 left-1/2 w-max -translate-x-1/2 rounded-xl bg-white px-4 py-2 text-center shadow-md">
+                <p className="text-[11px] font-extrabold tracking-[0.16em] text-amber-700">SPEAKER</p>
+                <p className="text-[15px] font-extrabold">Adesuwa Olanrewaju-Dada</p>
+              </div>
               <div
                 aria-hidden="true"
                 className="absolute -left-4 bottom-10 flex h-[112px] w-[112px] -rotate-[8deg] flex-col items-center justify-center rounded-full border-[3px] border-dashed border-primary bg-[#141414] text-center text-white md:-left-9 md:h-[132px] md:w-[132px]"
@@ -95,9 +101,9 @@ const Webinar = () => {
               <h2 className="text-[26px] font-black">What we will cover</h2>
               <ol className="flex flex-col gap-3.5">
                 {[
-                  "Why a gift alone keeps planners busy but broke",
+                  "Why a gift alone keeps planners busy",
                   "The business skills nobody taught you",
-                  "How to turn your gift into income, plus live Q&A",
+                  "An alumni story, plus live Q&A",
                 ].map((t, i) => (
                   <li key={t} className="flex items-center gap-3.5 text-[17px] font-semibold md:text-[18px]">
                     <span className="flex h-[34px] w-[34px] flex-none items-center justify-center rounded-full bg-[#141414] font-black text-primary">
@@ -107,6 +113,29 @@ const Webinar = () => {
                   </li>
                 ))}
               </ol>
+            </section>
+            <section className="flex flex-col gap-4">
+              <h2 className="text-[26px] font-black">Who you will hear from</h2>
+              <ul className="grid grid-cols-3 gap-3 sm:gap-4">
+                {[
+                  { src: "/webinar-adesuwa.webp", role: "Speaker", name: "Adesuwa Olanrewaju-Dada" },
+                  { src: "/webinar-tobi.webp", role: "SOEA alumni", name: "Adeyemo Tobi" },
+                  { src: "/webinar-debbie.webp", role: "Host", name: "Debbie" },
+                ].map((p) => (
+                  <li key={p.name} className="flex flex-col items-center gap-2 text-center">
+                    <img
+                      src={p.src}
+                      alt={`${p.name}, ${p.role.toLowerCase()}`}
+                      width={174}
+                      height={193}
+                      loading="lazy"
+                      className="aspect-square w-full rounded-2xl border-[5px] border-white object-cover object-top shadow-[6px_6px_0_hsl(var(--primary))]"
+                    />
+                    <span className="text-[11px] font-extrabold uppercase tracking-[0.14em] text-amber-700">{p.role}</span>
+                    <span className="text-[14px] font-extrabold leading-tight sm:text-[15px]">{p.name}</span>
+                  </li>
+                ))}
+              </ul>
             </section>
             <dl className="grid grid-cols-1 gap-4 rounded-[20px] bg-[#141414] p-6 text-white sm:grid-cols-3">
               <div>

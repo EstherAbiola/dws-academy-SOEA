@@ -49,7 +49,9 @@
     },
     "/webinar": {
       "title": "Free Webinar: You Have the Gift. Do You Have the Business? | SOEA",
-      "description": "A free 45-minute live webinar for event planners: why a gift alone is not a business, the skills nobody taught you, and how to turn your gift into income. January 2027."
+      "description": "A free 45-minute live webinar for event planners on Wednesday 6 January 2027, 2:00 PM WAT, with Adesuwa Olanrewaju-Dada, SOEA alumni Adeyemo Tobi and host Debbie. Register free.",
+      "image": "/webinar-flyer.jpg",
+      "imageSize": [1080, 1350]
     },
     "/faculty/planning-and-production": {
       "title": "Planning & Production Faculty: Event Planning Courses | SOEA",

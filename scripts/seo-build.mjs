@@ -83,7 +83,8 @@ const programmeLd = {
   hasCourseInstance: { "@type": "CourseInstance", courseMode: "Blended", startDate: "2027-01-19", location: "Lagos, Nigeria" },
 };
 
-function head({ title, description, url, image, ld = [] }) {
+function head({ title, description, url, image, imageSize, ld = [] }) {
+  const [imgW, imgH] = imageSize || [1200, 630];
   const lines = [
     `<title>${esc(title)}</title>`,
     `<meta name="description" content="${esc(description)}" />`,
@@ -94,8 +95,8 @@ function head({ title, description, url, image, ld = [] }) {
     `<meta property="og:description" content="${esc(description)}" />`,
     `<meta property="og:url" content="${esc(url)}" />`,
     `<meta property="og:image" content="${esc(image)}" />`,
-    `<meta property="og:image:width" content="1200" />`,
-    `<meta property="og:image:height" content="630" />`,
+    `<meta property="og:image:width" content="${imgW}" />`,
+    `<meta property="og:image:height" content="${imgH}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:title" content="${esc(title)}" />`,
     `<meta name="twitter:description" content="${esc(description)}" />`,
@@ -182,7 +183,7 @@ for (const [routePath, r] of Object.entries(SEO.routes)) {
     sections.push({ heading: "Questions", items: SEO.faq.map(([q, a]) => ({ text: `${q} ${a}` })) });
   }
   sections.push({ heading: "School of Events Africa", items: MAIN_LINKS });
-  page(routePath, { title: r.title, description: r.description, ld, body: { heading: r.title.replace(/ \| .*$/, ""), description: r.description, sections } });
+  page(routePath, { title: r.title, description: r.description, image: r.image, imageSize: r.imageSize, ld, body: { heading: r.title.replace(/ \| .*$/, ""), description: r.description, sections } });
 }
 
 for (const c of courses) {
